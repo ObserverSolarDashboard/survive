@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-font="md">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grid Down — Survival Operations Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   THEME VARIABLES
+═══════════════════════════════════════════ */
+:root {
+  --green:#4ade80;--green-d:#22c55e;--green-bg:rgba(34,197,94,.08);
+  --amber:#fbbf24;--amber-d:#d97706;--amber-bg:rgba(217,119,6,.08);
+  --red:#f87171;--red-d:#ef4444;--red-bg:rgba(239,68,68,.08);
+  --blue:#60a5fa;--blue-d:#3b82f6;--blue-bg:rgba(59,130,246,.08);
+  --purple:#c084fc;--purple-d:#8b5cf6;--purple-bg:rgba(139,92,246,.08);
+  --teal:#2dd4bf;--teal-d:#14b8a6;--teal-bg:rgba(20,184,166,.08);
+  --radius:10px;--speed:0.2s;
+}
+[data-theme="dark"]{
+  --bg0:#08090c;--bg1:#0d0f14;--bg2:#13151c;--bg3:#1c1f2a;--bg4:#252836;
+  --brd:#2a2e3a;--brd2:#3a3f52;
+  --t1:#e8eaf0;--t2:#9ca3b8;--t3:#636b82;--t4:#3e4458;
+  --shadow:0 2px 12px rgba(0,0,0,.4);
+  --card-hover:var(--bg3);
+  --tip-bg:var(--bg3);
+  --ban-green-bg:#0d2818;--ban-amber-bg:#1c1508;--ban-red-bg:#1c0d0d;
+  --ban-blue-bg:#0d1528;--ban-purple-bg:#150d28;--ban-teal-bg:#0d261e;
+}
+[data-theme="light"]{
+  --bg0:#f4f5f7;--bg1:#ffffff;--bg2:#f0f1f4;--bg3:#e8eaef;--bg4:#dde0e6;
+  --brd:#d0d4dc;--brd2:#b8bcc8;
+  --t1:#1a1d28;--t2:#4a5068;--t3:#6b7280;--t4:#a0a7b8;
+  --shadow:0 2px 12px rgba(0,0,0,.08);
+  --card-hover:#dfe2e8;
+  --tip-bg:#fef9e7;
+  --ban-green-bg:#e6f7ed;--ban-amber-bg:#fef7e6;--ban-red-bg:#fde8e8;
+  --ban-blue-bg:#e6eef7;--ban-purple-bg:#f0e6f7;--ban-teal-bg:#e6f7f4;
+}
+[data-font="sm"]{font-size:13px;}
+[data-font="md"]{font-size:15px;}
+[data-font="lg"]{font-size:17px;}
+[data-font="xl"]{font-size:19px;}
+
+/* ═══════════════════════════════════════════
+   BASE
+═══════════════════════════════════════════ */
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'IBM Plex Sans',-apple-system,sans-serif;
+  background:var(--bg0);color:var(--t1);
+  line-height:1.65;min-height:100vh;
+  transition:background var(--speed),color var(--speed);
+}
+.mono{font-family:'IBM Plex Mono',monospace;}
+.wrap{max-width:1160px;margin:0 auto;padding:16px 16px 80px;}
+
+/* ═══════════════════════════════════════════
+   TOOLBAR
+═══════════════════════════════════════════ */
+.toolbar{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;
+  padding:10px 16px;background:var(--bg2);border:1px solid var(--brd);
+  border-radius:var(--radius);margin-bottom:16px;
+  position:sticky;top:0;z-index:200;
+  backdrop-filter:blur(12px);
+}
+.tb-group{display:flex;align-items:center;gap:5px;}
+.tb-label{font-size:.68em;color:var(--t3);font-weight:700;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;}
+.tb-btn{
+  padding:5px 11px;border-radius:6px;border:1px solid var(--brd);
+  background:var(--bg1);color:var(--t3);font-size:.72em;font-weight:600;
+  cursor:pointer;transition:all .15s;font-family:inherit;white-space:nowrap;
+}
+.tb-btn:hover{border-color:var(--brd2);color:var(--t2);}
+.tb-btn.on{background:var(--green-bg);color:var(--green);border-color:rgba(34,197,94,.35);}
+.tb-btn.pdf{background:var(--blue-bg);color:var(--blue);border-color:rgba(59,130,246,.35);}
+.tb-btn.pdf:hover{background:rgba(59,130,246,.15);}
+.tb-sep{width:1px;height:22px;background:var(--brd);margin:0 3px;}
+@media(max-width:600px){.toolbar{gap:5px;padding:8px 10px;}.tb-sep{display:none;}.tb-group{flex-wrap:wrap;}}
+
+/* ═══════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════ */
+.header{text-align:center;padding:28px 16px 22px;margin-bottom:6px;position:relative;}
+.header::after{content:'';position:absolute;bottom:0;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,var(--brd),transparent);}
+.header-eyebrow{font-size:.62em;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--green);margin-bottom:8px;}
+.header h1{font-size:1.8em;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-bottom:6px;}
+.header-sub{font-size:.78em;color:var(--t3);line-height:1.6;}
+.header-badges{display:flex;justify-content:center;gap:6px;margin-top:12px;flex-wrap:wrap;}
+.badge{
+  padding:3px 10px;border-radius:100px;font-size:.6em;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;display:inline-block;border:1px solid;
+}
+.b-green{background:var(--green-bg);color:var(--green);border-color:rgba(34,197,94,.25);}
+.b-amber{background:var(--amber-bg);color:var(--amber);border-color:rgba(217,119,6,.25);}
+.b-red{background:var(--red-bg);color:var(--red);border-color:rgba(239,68,68,.25);}
+.b-blue{background:var(--blue-bg);color:var(--blue);border-color:rgba(59,130,246,.25);}
+.b-purple{background:var(--purple-bg);color:var(--purple);border-color:rgba(139,92,246,.25);}
+.b-teal{background:var(--teal-bg);color:var(--teal);border-color:rgba(20,184,166,.25);}
+
+/* ═══════════════════════════════════════════
+   TABS
+═══════════════════════════════════════════ */
+.tab-nav{
+  display:flex;gap:2px;overflow-x:auto;
+  border-bottom:1px solid var(--brd);margin:16px 0 24px;
+  scrollbar-width:none;
+}
+.tab-nav::-webkit-scrollbar{display:none;}
+.tab-btn{
+  padding:10px 16px;border:none;border-bottom:2px solid transparent;
+  background:transparent;color:var(--t3);font-size:.8em;font-weight:600;
+  cursor:pointer;white-space:nowrap;transition:all .15s;font-family:inherit;
+  border-radius:6px 6px 0 0;
+}
+.tab-btn:hover{color:var(--t2);background:var(--bg2);}
+.tab-btn.active{color:var(--green);background:var(--bg2);border-bottom-color:var(--green);font-weight:700;}
+.tab-panel{display:none;animation:fadeUp .25s ease;}
+.tab-panel.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* ═══════════════════════════════════════════
+   BANNERS
+═══════════════════════════════════════════ */
+.banner{
+  border-radius:var(--radius);padding:18px 22px;margin-bottom:20px;
+  border:1px solid;position:relative;overflow:hidden;
+}
+.banner::before{content:'';position:absolute;inset:0;opacity:.05;background:radial-gradient(ellipse at 30% 50%,currentColor,transparent 70%);pointer-events:none;}
+.banner h2{font-size:1em;font-weight:700;margin-bottom:3px;position:relative;}
+.banner p{font-size:.82em;line-height:1.75;opacity:.85;position:relative;}
+.ban-green{background:var(--ban-green-bg);border-color:rgba(34,197,94,.2);color:var(--green);}
+.ban-amber{background:var(--ban-amber-bg);border-color:rgba(217,119,6,.2);color:var(--amber);}
+.ban-red{background:var(--ban-red-bg);border-color:rgba(239,68,68,.2);color:var(--red);}
+.ban-blue{background:var(--ban-blue-bg);border-color:rgba(59,130,246,.2);color:var(--blue);}
+.ban-purple{background:var(--ban-purple-bg);border-color:rgba(139,92,246,.2);color:var(--purple);}
+.ban-teal{background:var(--ban-teal-bg);border-color:rgba(20,184,166,.2);color:var(--teal);}
+
+/* ═══════════════════════════════════════════
+   STAT STRIP
+═══════════════════════════════════════════ */
+.stat-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:22px;}
+.stat-box{background:var(--bg2);border:1px solid var(--brd);border-radius:var(--radius);padding:14px 16px;text-align:center;}
+.stat-val{font-family:'IBM Plex Mono',monospace;font-size:1.5em;font-weight:700;line-height:1;}
+.stat-lbl{font-size:.65em;color:var(--t3);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-top:4px;}
+
+/* ═══════════════════════════════════════════
+   ACCORDION (expand/collapse sections)
+═══════════════════════════════════════════ */
+.xg{margin-bottom:8px;}
+.xh{
+  width:100%;display:flex;align-items:center;justify-content:space-between;
+  padding:13px 18px;background:var(--bg2);border:1px solid var(--brd);
+  border-radius:var(--radius);cursor:pointer;transition:all .15s;
+  font-family:inherit;text-align:left;color:var(--t1);font-size:.9em;font-weight:600;
+}
+.xh:hover{background:var(--card-hover);border-color:var(--brd2);}
+.xh.open{border-radius:var(--radius) var(--radius) 0 0;border-bottom-color:transparent;}
+.xh-l{display:flex;align-items:center;gap:10px;flex:1;min-width:0;flex-wrap:wrap;}
+.xh-icon{font-size:1.1em;flex-shrink:0;}
+.xh-badges{display:flex;gap:5px;margin-left:4px;}
+.xh-sub{font-size:.72em;color:var(--t3);font-weight:400;}
+.xh-chev{font-size:.72em;color:var(--t3);transition:transform .25s;flex-shrink:0;margin-left:8px;}
+.xh.open .xh-chev{transform:rotate(180deg);}
+.xb{
+  display:none;background:var(--bg1);border:1px solid var(--brd);border-top:none;
+  border-radius:0 0 var(--radius) var(--radius);padding:20px 22px;
+}
+.xb.open{display:block;animation:fadeUp .2s;}
+
+/* ═══════════════════════════════════════════
+   INSTRUCTION STEPS
+═══════════════════════════════════════════ */
+.ist{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--brd);}
+.ist:last-child{border-bottom:none;padding-bottom:0;}
+.ist:first-child{padding-top:0;}
+.ist-n{
+  width:28px;height:28px;border-radius:6px;display:flex;
+  align-items:center;justify-content:center;font-size:.7em;
+  font-weight:800;flex-shrink:0;font-family:'IBM Plex Mono',monospace;
+  margin-top:2px;
+}
+.ist-c h4{font-size:.9em;font-weight:700;color:var(--t1);margin-bottom:5px;}
+.ist-c p{font-size:.82em;color:var(--t2);line-height:1.75;margin-bottom:6px;}
+.ist-c p:last-child{margin-bottom:0;}
+.ist-c ul{list-style:none;padding:0;margin:6px 0;}
+.ist-c ul li{font-size:.82em;color:var(--t2);line-height:1.7;padding:2px 0 2px 16px;position:relative;}
+.ist-c ul li::before{content:'›';position:absolute;left:0;color:var(--green);font-weight:700;}
+.ist-c strong{color:var(--t1);}
+.tip{
+  margin-top:10px;padding:10px 14px;border-radius:6px;
+  background:var(--tip-bg);border-left:3px solid var(--amber);
+  font-size:.78em;color:var(--amber);line-height:1.65;
+}
+.tip-red{border-color:var(--red);color:var(--red);}
+.tip-green{border-color:var(--green);color:var(--green);}
+.tip-blue{border-color:var(--blue);color:var(--blue);}
+[data-theme="light"] .tip{color:#92400e;}
+[data-theme="light"] .tip-red{color:#991b1b;}
+[data-theme="light"] .tip-green{color:#166534;}
+[data-theme="light"] .tip-blue{color:#1e40af;}
+
+/* ═══════════════════════════════════════════
+   CARDS
+═══════════════════════════════════════════ */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:22px;}
+.cgrid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px;}
+@media(max-width:640px){.cgrid2{grid-template-columns:1fr;}}
+.card{
+  background:var(--bg2);border-radius:var(--radius);padding:18px;
+  border:1px solid var(--brd);position:relative;overflow:hidden;
+  transition:border-color .15s;
+}
+.card:hover{border-color:var(--brd2);}
+.card-bar{position:absolute;top:0;left:0;right:0;height:3px;}
+.card h4{font-size:.9em;font-weight:700;margin-bottom:5px;}
+.card .cmeta{font-size:.65em;color:var(--t3);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;}
+.card p,.card li{font-size:.82em;color:var(--t2);line-height:1.7;}
+.card ul{list-style:none;padding:0;}
+.card ul li{padding:3px 0 3px 14px;position:relative;}
+.card ul li::before{content:'›';position:absolute;left:0;color:var(--t3);font-weight:700;}
+
+/* ═══════════════════════════════════════════
+   TABLES
+═══════════════════════════════════════════ */
+.tw{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--brd);margin-bottom:12px;}
+.dt{width:100%;border-collapse:collapse;font-size:.8em;}
+.dt thead th{
+  padding:10px 13px;text-align:left;background:var(--bg3);
+  color:var(--t3);font-weight:700;font-size:.78em;text-transform:uppercase;
+  letter-spacing:.04em;border-bottom:1px solid var(--brd);white-space:nowrap;
+}
+.dt tbody td{padding:9px 13px;border-bottom:1px solid var(--brd);color:var(--t2);vertical-align:top;line-height:1.55;}
+.dt tbody tr:last-child td{border-bottom:none;}
+.dt tbody tr:hover td{background:var(--bg3);}
+.td-g{color:var(--green);font-weight:600;font-family:'IBM Plex Mono',monospace;font-size:.9em;}
+.td-a{color:var(--amber);font-weight:600;font-family:'IBM Plex Mono',monospace;font-size:.9em;}
+.td-r{color:var(--red);font-weight:600;}
+.td-b{color:var(--blue);font-weight:600;}
+
+/* ═══════════════════════════════════════════
+   LOCATION TABS (regional notes)
+═══════════════════════════════════════════ */
+.loc-nav{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;}
+.loc-btn{
+  padding:6px 14px;border-radius:100px;border:1px solid var(--brd);
+  background:transparent;color:var(--t3);font-size:.75em;font-weight:600;
+  cursor:pointer;font-family:inherit;transition:all .15s;
+}
+.loc-btn:hover{border-color:var(--brd2);color:var(--t2);}
+.loc-btn.on{background:var(--green-bg);color:var(--green);border-color:rgba(34,197,94,.35);}
+.loc-panel{display:none;}
+.loc-panel.on{display:block;}
+
+/* ═══════════════════════════════════════════
+   SECTION DIVIDER
+═══════════════════════════════════════════ */
+.sec-head{
+  display:flex;align-items:center;gap:12px;margin:28px 0 16px;
+}
+.sec-head h3{
+  font-size:1em;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--t1);
+}
+.sec-line{flex:1;height:1px;background:var(--brd);}
+
+/* Offense/Defense two-col */
+.od-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--brd);border-radius:var(--radius);overflow:hidden;margin-top:12px;}
+.od-col{padding:18px 20px;}
+.od-col:first-child{border-right:1px solid var(--brd);}
+.od-title{font-size:.85em;font-weight:800;text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px;}
+.od-list{list-style:none;display:flex;flex-direction:column;gap:10px;}
+.od-list li{font-size:.82em;color:var(--t2);line-height:1.7;padding-left:16px;position:relative;}
+.od-list li::before{content:'›';position:absolute;left:0;font-weight:700;}
+.od-offense .od-list li::before{color:var(--red);}
+.od-defense .od-list li::before{color:var(--green);}
+@media(max-width:640px){.od-grid{grid-template-columns:1fr;}.od-col:first-child{border-right:none;border-bottom:1px solid var(--brd);}}
+
+/* ═══════════════════════════════════════════
+   PRINT / PDF
+═══════════════════════════════════════════ */
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .toolbar,.tab-nav,.loc-nav{display:none!important;}
+  /* Show ALL tab panels in PDF */
+  .tab-panel{display:block!important;page-break-before:always;}
+  .tab-panel:first-child{page-break-before:auto;}
+  /* Open all accordions */
+  .xb{display:block!important;border-radius:0 0 6px 6px;}
+  .xh{border-radius:6px 6px 0 0!important;}
+  /* Show all location panels */
+  .loc-panel{display:block!important;}
+  /* Tab section headings for PDF navigation */
+  .tab-panel::before{
+    content:attr(data-title);
+    display:block;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:9pt;
+    font-weight:700;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    color:#666;
+    border-bottom:2px solid #ccc;
+    padding-bottom:8px;
+    margin-bottom:16px;
+  }
+  /* Clean white print styles */
+  body{background:#fff!important;color:#111!important;font-size:10pt;line-height:1.5;}
+  .wrap{padding:0 12px;}
+  .header{padding:8px 0 14px;}
+  .banner{border:1px solid #ccc!important;background:#f9f9f9!important;color:#333!important;padding:12px 16px;}
+  .banner h2{font-size:11pt;}
+  .banner p{font-size:9pt;}
+  .xh{background:#f3f4f6!important;color:#111!important;border:1px solid #ddd!important;padding:10px 14px;}
+  .xb{background:#fff!important;border:1px solid #ddd!important;padding:14px 16px;}
+  .card{background:#f9f9f9!important;border:1px solid #ddd!important;}
+  .dt thead th{background:#f3f4f6!important;color:#444!important;}
+  .dt tbody td{color:#333!important;border-color:#e5e7eb!important;}
+  .sec-head h3{color:#111!important;font-size:10pt;}
+  .stat-box{background:#f3f4f6!important;border:1px solid #ddd!important;}
+  .stat-val{font-size:16pt!important;}
+  .stat-lbl{color:#555!important;}
+  .ist-n{background:#f0f0f0!important;color:#333!important;}
+  .ist-c h4{color:#111!important;}
+  .ist-c p,.ist-c li{color:#333!important;}
+  .tip{background:#fffbe6!important;color:#7a4f00!important;border-color:#d97706!important;}
+  .tip-red{background:#fff0f0!important;color:#991b1b!important;border-color:#dc2626!important;}
+  .tip-green{background:#f0fff4!important;color:#166534!important;border-color:#16a34a!important;}
+  .tip-blue{background:#eff6ff!important;color:#1e40af!important;border-color:#3b82f6!important;}
+  .od-grid{display:grid!important;grid-template-columns:1fr 1fr!important;}
+  .od-col{background:#f9f9f9!important;}
+  .od-list li{color:#333!important;}
+  .cgrid,.cgrid2{display:grid!important;}
+  .tw{overflow:visible!important;}
+  .dt{font-size:8pt;}
+  .td-g,.td-a,.td-r,.td-b{font-weight:700;}
+  .xg{page-break-inside:avoid;margin-bottom:6px;}
+  .ist{page-break-inside:avoid;}
+  .sec-head{page-break-after:avoid;}
+  .header-badges,.header-eyebrow{display:none;}
+  a{text-decoration:none;color:inherit;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOOLBAR -->
+<div class="wrap">
+<div class="toolbar" id="toolbar">
+  <div class="tb-group">
+    <span class="tb-label">Theme</span>
+    <button class="tb-btn on" id="thDark" onclick="setTheme('dark',this)">🌙 Dark</button>
+    <button class="tb-btn" id="thLight" onclick="setTheme('light',this)">☀️ Light</button>
+  </div>
+  <div class="tb-sep"></div>
+  <div class="tb-group">
+    <span class="tb-label">Text Size</span>
+    <button class="tb-btn" onclick="setFont('sm',this)">S</button>
+    <button class="tb-btn on" onclick="setFont('md',this)">M</button>
+    <button class="tb-btn" onclick="setFont('lg',this)">L</button>
+    <button class="tb-btn" onclick="setFont('xl',this)">XL</button>
+  </div>
+  <div class="tb-sep"></div>
+  <div class="tb-group">
+    <button class="tb-btn pdf" onclick="printPDF()">⬇ Export Full PDF</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-eyebrow">Grid Down · Survival Operations</div>
+  <h1>Emergency Preparedness Field Guide</h1>
+  <div class="header-sub">Davidson Disaster Cycle · ECDO-Aware · Boise ID · Prescott AZ · Reno NV Foothills</div>
+  <div class="header-badges">
+    <span class="badge b-green">Novice Friendly</span>
+    <span class="badge b-amber">ECDO Watch Active</span>
+    <span class="badge b-red">Grid-Down Protocol</span>
+    <span class="badge b-blue">5 Domains Covered</span>
+    <span class="badge b-purple">PDF Exportable</span>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="showTab('water',this)">💧 Water</button>
+  <button class="tab-btn" onclick="showTab('medical',this)">🩺 Medical</button>
+  <button class="tab-btn" onclick="showTab('food',this)">🌾 Food</button>
+  <button class="tab-btn" onclick="showTab('security',this)">🛡 Security</button>
+  <button class="tab-btn" onclick="showTab('gear',this)">⚙ Tactical Gear</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     WATER TAB
+════════════════════════════════════════════════════ -->
+<div class="tab-panel active" id="tab-water" data-title="Section 1 — Water Operations">
+
+<div class="banner ban-amber">
+  <h2>⚠ ECDO / Davidson Disaster Cycle — Water Impact</h2>
+  <p>At higher elevations (2,000–4,000 ft) in the western intermountain region, crustal displacement events may alter groundwater tables, redirect surface flows, and contaminate previously clean sources with deep-earth minerals or seismic debris. Post-event water from any new surface flow must be treated as heavily contaminated. Always maintain <strong>multiple redundant water systems</strong> — never rely on a single source.</p>
+</div>
+
+<div class="stat-strip">
+  <div class="stat-box"><div class="stat-val" style="color:var(--green)">1 gal</div><div class="stat-lbl">Min / Person / Day</div></div>
+  <div class="stat-box"><div class="stat-val" style="color:var(--amber)">2 gal</div><div class="stat-lbl">Ideal / Person / Day</div></div>
+  <div class="stat-box"><div class="stat-val" style="color:var(--blue)">90 day</div><div class="stat-lbl">Min Reserve Target</div></div>
+  <div class="stat-box"><div class="stat-val" style="color:var(--red)">1 yr+</div><div class="stat-lbl">ECDO Scenario Goal</div></div>
+</div>
+
+<div class="sec-head"><h3>💧 Rainwater Capture</h3><div class="sec-line"></div></div>
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">🏠</span>Step 1 — Metal Roof & Gutter Diversion<span class="xh-sub">The foundation of all rainwater collection</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="ist">
+      <div class="ist-n" style="background:var(--green-bg);color:var(--green)">01</div>
+      <div class="ist-c">
+        <h4>Why Metal Roofing is Required</h4>
+        <p>Asphalt shingles leach petroleum-based chemicals, mineral granules, and biocides directly into your water supply every rain event. <strong>Galvalume steel or standing-seam aluminum</strong> are the only roof materials safe for potable rainwater collection. They are chemically inert, shed water cleanly, and last 40–70 years. Avoid copper (reacts with water) and painted metal unless paint is water-safe certified (look for NSF/ANSI 61 approval).</p>
+        <div class="tip">💡 Collection Math: 1 inch of rain on 1,000 sq ft of roof = approximately 600 gallons collectable (accounting for 10–15% loss). A 2,000 sq ft roof + 30 in/yr rainfall = ~36,000 gallons/year potential — enough for a family of four at 2 gal/day/person.</div>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--green-bg);color:var(--green)">02</div>
+      <div class="ist-c">
+        <h4>Gutter & Downspout Setup</h4>
+        <p>Use <strong>5" or 6" K-style aluminum gutters</strong> with micro-mesh leaf guards. Pitch gutters at minimum 1/4" per 10 ft toward the downspout — use a level when installing. At each downspout, install a <strong>downspout diverter valve</strong> (a simple lever mechanism) that routes water to your storage tank. These cost $15–$30 at irrigation suppliers.</p>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--green-bg);color:var(--green)">03</div>
+      <div class="ist-c">
+        <h4>First-Flush Diverter — Critical Sanitation Step</h4>
+        <p>The first water off any roof carries the most contamination: bird feces, pollen, dust, and debris. A first-flush diverter captures and discards this initial flow before routing clean water to your tank. <strong>Rule of thumb: discard 1 gallon per 100 sq ft of roof</strong> (a 2,000 sq ft roof = discard first 20 gallons of each rain event).</p>
+        <p><strong>DIY First-Flush Diverter:</strong> Use a 4" PVC pipe cut to length based on your discard volume (each foot of 4" pipe holds about 0.65 gallons). Drill a 1/16" weep hole at the bottom so it drains slowly and resets automatically. A rubber ball or golf ball floats up as the chamber fills, sealing the inlet and sending remaining water to your tank.</p>
+        <div class="tip">🔧 Maintenance: Empty and rinse the first-flush chamber monthly. Keep 2–3 spare rubber balls — they can degrade over time from UV exposure.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">🪣</span>Step 2 — Pre-Tank Filtration & Underground Storage<span class="xh-sub">Keep sediment out; stay cool and hidden</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="ist">
+      <div class="ist-n" style="background:var(--green-bg);color:var(--green)">01</div>
+      <div class="ist-c">
+        <h4>Three-Stage Pre-Tank Filtration</h4>
+        <ul>
+          <li><strong>Stage 1 — Coarse screen (1/8" mesh):</strong> At gutter outlet or downspout top. Keeps out leaves, insects, large debris.</li>
+          <li><strong>Stage 2 — Medium screen (30–50 mesh):</strong> At tank inlet pipe. Stops fine organic material, most insect parts.</li>
+          <li><strong>Stage 3 — Filter sock (100-mesh polyester):</strong> Installed over the inlet pipe inside the tank. Catches pollen, fine silt, particulates that cause turbidity.</li>
+        </ul>
+        <p><strong>Why this matters:</strong> Sediment promotes anaerobic bacterial growth, accelerates algae, and shortens the effectiveness of chemical treatment. Clean water entering the tank = dramatically longer storage life with far less chemical intervention needed.</p>
+        <div class="tip">🔧 Inspect and clean all screens after every significant rain. Keep 3–5 replacement filter socks on hand — they cost ~$3 each.</div>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--green-bg);color:var(--green)">02</div>
+      <div class="ist-c">
+        <h4>Underground Storage Tanks — How to Choose & Install</h4>
+        <p>Choose <strong>HDPE tanks rated NSF-61 for potable water</strong> and specifically marked "burial rated." Norwesco and Snyder Industries are the gold standard. Not all above-ground tanks can be buried — the soil pressure will collapse a non-burial-rated tank. Recommended size: 2,500–5,000 gallon.</p>
+        <p><strong>Installation steps:</strong></p>
+        <ul>
+          <li>Excavate hole 12" larger than tank on all sides. Rent a mini-excavator ($300–$600/day) — this is not hand-shovel work for large tanks.</li>
+          <li>Lay 6" of clean pea gravel at base. Lower tank by crane or excavator into position.</li>
+          <li>Backfill with pea gravel (not soil — soil shrinks/swells with moisture and puts uneven pressure on walls).</li>
+          <li>Install 24" risers with locking lids to surface grade. Fill tank with water AS you backfill — this equalizes internal/external pressure and prevents collapse.</li>
+          <li>Run 2" PVC supply pipe from tank to hand pump above grade. Bury below frost line for your elevation.</li>
+        </ul>
+        <p><strong>Benefits of underground storage:</strong> Water temperature stays 50–55°F year-round, slowing bacterial growth. Hidden from aerial observation and casual looters. Protected from freeze damage.</p>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--green-bg);color:var(--green)">03</div>
+      <div class="ist-c">
+        <h4>Chemical Treatment for Long-Term Storage</h4>
+        <p>Use <strong>unscented liquid bleach with 8.25% sodium hypochlorite</strong> (Clorox Original, Kirkland — do NOT use splash-less, scented, or color-safe bleach). Dose: 6 tablespoons per 1,000 gallons stored.</p>
+        <p><strong>Pool Shock (more economical at scale):</strong> Calcium hypochlorite pool shock (HTH, 68% strength) stores 10+ years dry in a sealed container. Dissolve 1/4 tsp per 55 gallons of water. Far more cost-effective than liquid bleach for large tanks. Store in sealed, airtight container away from heat and organic material.</p>
+        <div class="tip tip-red">⚠ Never store liquid bleach long-term — it degrades significantly after 6 months. Pool shock granules are the superior long-term storage option.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sec-head"><h3>⛏ Well Systems</h3><div class="sec-line"></div></div>
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">⛏</span>Drilled Wells & Off-Grid Hand Pumps<span class="xh-sub">Your primary water independence system</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="ist">
+      <div class="ist-n" style="background:var(--amber-bg);color:var(--amber)">01</div>
+      <div class="ist-c">
+        <h4>Pre-Event: Drill a Well & Install a Hand Pump NOW</h4>
+        <p>Have your well professionally drilled to below the water table. At 2k–4k ft elevation in the West, typical depths are 60–200 ft, sometimes 300+ ft in Nevada. Pull a well log from your county water authority to see what depth neighboring wells hit — this is public record and free.</p>
+        <p><strong>Hand pump installation — non-negotiable:</strong> A <strong>Simple Pump</strong> (simplepump.com, handles depths to 325 ft) or <strong>Bison Pump</strong> (shallower wells) can be installed alongside your existing electric pump using a dual-drop pipe assembly. Cost: $800–$1,800 installed. This is one of the highest-value preparedness investments you can make. With no grid power, your electric pump is useless — but your hand pump still works forever.</p>
+        <div class="tip">💡 Install the hand pump BEFORE an emergency. Retrofitting under crisis conditions is difficult. Call a well driller now and ask about dual-drop hand pump installation.</div>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--amber-bg);color:var(--amber)">02</div>
+      <div class="ist-c">
+        <h4>Sand-Point (Driven Well) — Shallow Water Table Option</h4>
+        <p>A sand-point well is a 1.25" galvanized pipe with a screened, pointed tip that you physically drive into the ground. Works in sandy/gravelly soils with water table within 25 ft of surface. Does NOT work in clay, rock, or caliche hardpan common in Nevada/Arizona.</p>
+        <p><strong>How to install (step by step):</strong></p>
+        <ul>
+          <li>Attach well point screen to first pipe section. Wrap all threaded connections with Teflon tape (3 wraps minimum).</li>
+          <li>Use a driving cap and 8-lb sledgehammer to drive the pipe. Add 5-ft pipe sections as you go deeper, threading them together. Keep connections tight.</li>
+          <li>Test: pour a cup of water down the pipe. If it drains rapidly, you're in the water-bearing layer. If it sits, you hit clay — move 10 ft and retry.</li>
+          <li>Install a pitcher pump (cast iron hand pump, $40–$80) on top. Prime by pouring water into the pump head, then pump handle up and down — should produce water within 30–50 strokes.</li>
+        </ul>
+        <div class="tip tip-red">⚠ Suction-lift limit of all hand pumps is ~25 ft depth. If your water table is deeper, you need a drilled well with a deep-cylinder hand pump instead.</div>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--amber-bg);color:var(--amber)">03</div>
+      <div class="ist-c">
+        <h4>Well Shocking — Annual Maintenance & Post-Event Protocol</h4>
+        <p><strong>Step-by-step well shock procedure:</strong></p>
+        <ul>
+          <li>Turn off electric pump power. Remove the well cap.</li>
+          <li>Calculate casing volume: multiply feet of water depth × 1.47 gallons (for a 6" casing). Mix 1 quart of unscented bleach per 100 gallons of casing volume.</li>
+          <li>Pour bleach solution slowly into the well. Replace cap.</li>
+          <li>Turn pump on and run all faucets, hose bibs, and irrigation lines until you smell chlorine at every outlet. This distributes treated water throughout the entire plumbing system.</li>
+          <li>Let sit 12–24 hours without pumping.</li>
+          <li>Pump water out to ground (NOT into septic — chlorine kills beneficial bacteria) until chlorine smell is gone. Re-test for bacteria 48 hours later.</li>
+        </ul>
+        <p>Do this annually and immediately after any seismic event, flooding, or if water taste or clarity changes.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sec-head"><h3>🧪 Purification Methods</h3><div class="sec-line"></div></div>
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">🔬</span>Purification — Layered System (Use Multiple Methods)<span class="xh-sub">No single method removes all threats</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="ist">
+      <div class="ist-n" style="background:var(--blue-bg);color:var(--blue)">01</div>
+      <div class="ist-c">
+        <h4>Gravity Ceramic Filter (Berkey, Doulton) — Primary Daily Use</h4>
+        <p>Gravity filters force water through porous ceramic elements (0.2–0.5 micron), physically blocking bacteria, protozoa, sediment, and with carbon-enhanced elements, heavy metals and chlorine. <strong>No power required ever.</strong> The Big Berkey with 2 Black Berkey elements filters 3.5 gal/hour. Stock 4+ spare elements.</p>
+        <p><strong>Safety test for cracks:</strong> Pour red food coloring into the upper chamber. If any color passes to the lower chamber, the element has a hairline crack — replace immediately. Do this test every 3 months.</p>
+        <p><strong>Limitation:</strong> Does NOT reliably remove viruses. In a post-collapse scenario with failed sewage systems, add a UV step or chemical treatment for virus kill.</p>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--blue-bg);color:var(--blue)">02</div>
+      <div class="ist-c">
+        <h4>UV Pen (SteriPen) — Kills Viruses, Bacteria, Protozoa</h4>
+        <p>UV-C light at 254nm damages the DNA of all microorganisms, preventing reproduction. Requires <strong>visually clear water</strong> — UV cannot penetrate turbid water. Pre-filter through cloth or sediment filter first. Quick test: if you can read newspaper print through a filled 1-liter bottle, it is clear enough for UV treatment.</p>
+        <p><strong>Usage:</strong> Fill 1-liter clear container. Submerge SteriPen, activate, stir slowly for 60 seconds. The device beeps when complete. Drink within 24 hours — UV provides no residual protection against recontamination.</p>
+        <p><strong>Power:</strong> Use rechargeable variant with a Goal Zero Nomad 10W solar panel. Keep 24+ CR123 batteries as backup.</p>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--blue-bg);color:var(--blue)">03</div>
+      <div class="ist-c">
+        <h4>Boiling — The Ultimate Backup</h4>
+        <p>Rolling boil (212°F) kills all biological pathogens within seconds. At elevations above 6,500 ft, water boils at lower temperature — extend to 3 minutes. <strong>Does NOT remove chemicals, heavy metals, or minerals.</strong></p>
+        <p><strong>Fuel-efficient boiling:</strong> Build a rocket stove using bricks, concrete blocks, or scavenged metal. A rocket stove burns small-diameter sticks (pencil-sized) and uses 80% less fuel than an open fire while producing far less smoke. YouTube "L-shaped rocket stove" for build plans.</p>
+        <p><strong>WAPI (Water Pasteurization Indicator):</strong> A small tube with wax that melts at 150°F — the temperature at which all pathogens are killed (full boil is unnecessary). Place in solar-heated clear containers. When wax melts, water is safe. Free method on sunny days.</p>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--blue-bg);color:var(--blue)">04</div>
+      <div class="ist-c">
+        <h4>SODIS Solar Disinfection — Zero Cost, No Supplies</h4>
+        <p>Fill clear, smooth PET bottles (#1 recycling symbol) with pre-filtered clear water. Lay on a reflective surface (corrugated metal roofing is ideal — doubles UV exposure). 6 hours in uninterrupted direct sun. 2 full days if partially cloudy. Consume within 24 hours of treatment.</p>
+        <p><strong>Scale it up:</strong> 50 × 2-liter bottles (~$25 new, or free from collected soda bottles) = 100 liters (26 gallons) treated per day — enough for 4 people at comfort levels. Run a rotation cycle: fill in morning, treat all day, use at night, refill.</p>
+        <div class="tip tip-red">⚠ Never use glass — it blocks UV-A. Never use scratched or old bottles — they also block UV. Max size: 2 liters.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sec-head"><h3>📍 Regional Notes — By Location</h3><div class="sec-line"></div></div>
+<div class="loc-nav">
+  <button class="loc-btn on" onclick="showLoc('boise',this)">🌲 Boise ID Foothills</button>
+  <button class="loc-btn" onclick="showLoc('prescott',this)">🌵 Prescott AZ Foothills</button>
+  <button class="loc-btn" onclick="showLoc('reno',this)">🏔 Reno NV Foothills</button>
+</div>
+<div class="loc-panel on" id="loc-boise">
+  <div class="cgrid">
+    <div class="card"><div class="card-bar" style="background:var(--green)"></div><h4>Boise Foothills Water Profile</h4><div class="cmeta">Dry Creek / Star / Avimor Corridors · 2,800–4,000 ft</div><ul><li>Idaho Batholith granite aquifers — generally excellent well quality</li><li>Snowpack is your reservoir: 60–100 in average snowfall at elevation. Build snowmelt diversion capacity now.</li><li>Spring melt runoff (Mar–May): maximize cistern fill during peak flow using gravity diversion</li><li>Volcanic basalt geology in lower foothills: water percolates fast, wells yield well but drought cycles affect seasonal depth</li><li>Test annually for nitrates (agricultural runoff from lower valleys) and E. coli</li><li>Annual precip at elevation: 18–26 in. Dry Aug–Oct — plan 60-day storage minimum for summer gap</li></ul></div>
+    <div class="card"><div class="card-bar" style="background:var(--amber)"></div><h4>Boise Area Priorities</h4><div class="cmeta">Action Items</div><ul><li><strong>Best option:</strong> Drilled well to 80–150 ft into Batholith granite with Simple Pump installed alongside electric</li><li>Supplement with roof catchment — metal roofing preferred, very common in foothills custom homes</li><li>Scout and GPS-mark all natural springs within 3 miles of your property NOW — there are several in the Boise Foothills trail system</li><li>Boise Front fault system: test well after any M3.5+ earthquake in the region</li></ul></div>
+  </div>
+</div>
+<div class="loc-panel" id="loc-prescott">
+  <div class="cgrid">
+    <div class="card"><div class="card-bar" style="background:var(--green)"></div><h4>Prescott / Williamson Valley Profile</h4><div class="cmeta">Williamson Valley / Skull Valley Corridor · 4,000–5,600 ft</div><ul><li>Yavapai Province granite bedrock — 1.7 billion years old, best low-conductivity geology in the entire study region</li><li>Big Chino aquifer feeds the Verde River — wells in the area can reach this aquifer at 200–400 ft</li><li>Higher elevation = more precipitation than metro Prescott (18–22 in/yr) — roof catchment viable</li><li>Test for arsenic — naturally elevated in some AZ wells</li><li>Monsoon season (Jul–Sep) delivers 40–50% of annual precip — critical cistern fill window</li></ul></div>
+    <div class="card"><div class="card-bar" style="background:var(--amber)"></div><h4>Prescott Area Priorities</h4><div class="cmeta">Action Items</div><ul><li><strong>Best option:</strong> Drilled well + rainwater cistern system working together — monsoon season can fill a 5,000-gal tank in a good summer</li><li>Williamson Valley Wash is seasonal — scout for spring sources uphill from any property</li><li>Fire risk is real: maintain defensible space and plan for ash contamination of surface water (test before use)</li><li>Lower vegetation = less aggressive biological filtration needed compared to Idaho</li></ul></div>
+  </div>
+</div>
+<div class="loc-panel" id="loc-reno">
+  <div class="cgrid">
+    <div class="card"><div class="card-bar" style="background:var(--green)"></div><h4>Reno / South Foothills Profile</h4><div class="cmeta">Somersett / South Reno / Steamboat Hills · 4,800–6,200 ft</div><ul><li>Most challenging of the three: Great Basin aquifers are deep and slow to recharge</li><li>Common well depths: 200–400+ ft. Budget for deep-cylinder Simple Pump ($1,200+ installed)</li><li>Annual precip at elevation: 12–20 in — modest. Rainwater capture is supplemental, not primary</li><li>Highly mineralized groundwater possible (arsenic, manganese, excess minerals) — always test; filter with ceramic + activated carbon; consider distillation or reverse osmosis for drinking water</li><li>Sierra Nevada snowpack — higher elevation foothill properties may access snowmelt drainage in spring</li></ul></div>
+    <div class="card"><div class="card-bar" style="background:var(--amber)"></div><h4>Reno Area Priorities</h4><div class="cmeta">Action Items</div><ul><li><strong>Best option:</strong> Drilled well is non-negotiable — surface water sources are minimal in the Great Basin. Deep hand pump essential</li><li>Distillation capability critical: mineralized groundwater + limited filtering options = distillation setup as backup</li><li>Truckee River watershed: during emergency, scout access points on BLM land — but treat all Truckee water aggressively (ag and urban runoff)</li><li>GPS-mark ALL springs within 5 miles NOW — they are critical fallback sources</li></ul></div>
+  </div>
+</div>
+
+</div><!-- end water tab -->
+
+
+<!-- ═══════════════════════════════════════════════════
+     MEDICAL TAB
+════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-medical" data-title="Section 2 — Medical Operations">
+
+<div class="banner ban-red">
+  <h2>🚨 Priority — Skills Beat Supplies Every Time</h2>
+  <p>Take a <strong>TCCC (Tactical Combat Casualty Care)</strong> or <strong>Wilderness First Responder (WFR)</strong> course now. Target: 2 trained persons minimum per family group. A medical kit without training is a box of props. Key reference protocols from field medicine guides are embedded throughout this section — expand any section to read them in full.</p>
+</div>
+
+<div class="stat-strip">
+  <div class="stat-box"><div class="stat-val" style="color:var(--green)">2+</div><div class="stat-lbl">Trained Adults / Group</div></div>
+  <div class="stat-box"><div class="stat-val" style="color:var(--amber)">3 mo</div><div class="stat-lbl">Rx Buffer Goal</div></div>
+  <div class="stat-box"><div class="stat-val" style="color:var(--blue)">72 hr</div><div class="stat-lbl">Acute Trauma Window</div></div>
+  <div class="stat-box"><div class="stat-val" style="color:var(--red)">0</div><div class="stat-lbl">EMS Fallback Assumed</div></div>
+</div>
+
+<!-- PROACTIVE CARE -->
+<div class="sec-head"><h3>🛡 Proactive Prevention — Stop Problems Before They Start</h3><div class="sec-line"></div></div>
+
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">🦷</span>Dental Proactive Care — Prevent the #1 Off-Grid Medical Crisis<span class="xh-sub">A dental infection can kill in 2 weeks without antibiotics</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="ist">
+      <div class="ist-n" style="background:var(--teal-bg);color:var(--teal)">01</div>
+      <div class="ist-c">
+        <h4>Daily Routine — The Foundation of Dental Survival</h4>
+        <p><strong>Brush twice daily:</strong> Use a soft-bristle toothbrush with natural toothpaste — activated charcoal, baking soda, neem powder, or xylitol-based paste. Brush each quadrant of your mouth for 30 seconds (2 minutes total). Angle the brush 45° toward the gumline and use small circular motions — this is where bacteria accumulate and cause gum disease. Replace toothbrush every 3 months or when bristles splay.</p>
+        <p><strong>Natural toothpaste options to stock:</strong></p>
+        <ul>
+          <li><strong>Baking soda (sodium bicarbonate):</strong> The most practical daily option. Mildly abrasive, creates an alkaline environment that kills acid-producing bacteria. Dip wet toothbrush into baking soda and brush gently. Stock 20+ lbs in sealed containers — indefinite shelf life.</li>
+          <li><strong>Activated charcoal powder (food-grade):</strong> Mix 1/4 tsp with coconut oil to a paste. Binds and removes surface bacteria and stains. Use 2–3× per week as a deep clean rather than daily (mildly abrasive).</li>
+          <li><strong>Neem powder / neem oil:</strong> Traditional Ayurvedic antibacterial. Mix neem powder with coconut oil. Potent antimicrobial — studies show significant reduction of Streptococcus mutans (the primary cavity-causing bacterium). Stock sealed neem powder.</li>
+          <li><strong>Xylitol crystals:</strong> Natural birch-derived sugar alcohol that actively inhibits Streptococcus mutans. Dissolve 1/2 tsp in water and swish after brushing. Stock 10+ lbs sealed.</li>
+        </ul>
+        <p><strong>Floss every day — no exceptions:</strong> 80% of dental cavities and all gum disease begin between teeth where brushing can't reach. Cut 18" of floss, wind most around your middle fingers, leaving 1–2" working length. Slide gently between teeth using a C-shape against each tooth surface, going slightly below the gumline. Do not snap — slide. Use fresh floss section for each gap.</p>
+        <p><strong>Oil pulling:</strong> Swish 1 tablespoon of coconut oil for 10–15 minutes each morning before brushing. Spit into trash (not sink). This reduces Streptococcus mutans (the primary bacteria causing cavities) and bacterial load along the gumline. Coconut oil stores 2+ years. Stock extensively.</p>
+        <div class="tip">💡 Stock: 100 toothbrushes, 20 lbs baking soda (sealed), 10 lbs xylitol crystals, 2 lbs neem powder, 10 lbs coconut oil, 2,000 ft waxed dental floss. These items are compact, inexpensive, and have very long shelf lives.</div>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--teal-bg);color:var(--teal)">02</div>
+      <div class="ist-c">
+        <h4>Advanced Dental Hygiene — Gum Disease Prevention</h4>
+        <p><strong>Saltwater rinse:</strong> Dissolve 1/4–1/2 tsp of non-iodized salt in 8 oz of warm water. Swish for 30 seconds, spit. Do this after every meal when possible. Salt water is mildly antibacterial, reduces gum inflammation, and helps dislodge food debris. This is your mouthwash substitute when commercial products run out.</p>
+        <p><strong>Toothpicks and interdental brushes:</strong> Stock hundreds of wooden toothpicks and a supply of interdental brushes (tiny bottle-brushes for between teeth). These are more accessible than floss in acute situations and effectively remove food debris that leads to bacterial buildup.</p>
+        <p><strong>Natural remineralization — rebuilding enamel without synthetic additives:</strong></p>
+        <ul>
+          <li><strong>Xylitol:</strong> Swish 1 tsp dissolved in water after every meal. Xylitol actively draws minerals back into enamel and starves cavity-causing bacteria of their energy source. Consistent use over 3–6 months measurably reduces cavity rate. Stock heavily.</li>
+          <li><strong>Calcium + Magnesium supplementation:</strong> Teeth remineralize from minerals absorbed through diet. Stock calcium carbonate powder (chalk — edible food-grade) and magnesium glycinate. These also support bone density under a high-physical-work survival lifestyle.</li>
+          <li><strong>Sesame oil pulling:</strong> Swish 1 tablespoon cold-pressed sesame oil for 10–15 minutes daily. Traditional practice with documented antimicrobial and anti-inflammatory effect on gum tissue. Sesame oil has a 1–2 year shelf life in sealed containers.</li>
+        </ul>
+        <p><strong>Pre-event: complete ALL needed dental work.</strong> Every cavity, crown, root canal, or extraction that needs doing — get it done now. A cavity that's "being watched" becomes an abscess in 6–12 months under stress and poor nutrition. Make an appointment this week.</p>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--teal-bg);color:var(--teal)">03</div>
+      <div class="ist-c">
+        <h4>Emergency Dental Supplies</h4>
+        <ul>
+          <li>Temporary filling material: Cavit or Dentemp (lost fillings/crowns) — $10, lasts years</li>
+          <li>Oil of Cloves (eugenol): topical anesthetic for toothache. Apply to cotton pellet, place on affected tooth. Provides 30–60 min of significant pain relief.</li>
+          <li>Dental mirror + explorer pick: for visual inspection of teeth and gums</li>
+          <li>Lidocaine 2% with epinephrine + dental syringes + 27g needles: for nerve blocks (requires training)</li>
+          <li>Amoxicillin 500mg: for dental infections and abscess (stock as fish antibiotic: Moxifish/Fish Mox)</li>
+          <li>Zinc oxide cement (IRM): longer-term temporary restorations</li>
+          <li>Dental extraction forceps (universal upper + lower) + elevators: last resort tooth removal</li>
+        </ul>
+        <div class="tip tip-blue">📚 Key procedures from "Where There Is No Dentist" (Dickson) are embedded below — expand the reference section.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">📖</span>Embedded Field Reference — "Where There Is No Dentist" Key Protocols<span class="xh-sub">Core procedures adapted for grid-down dental care</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="banner ban-blue" style="margin-bottom:18px"><h2>📖 Field Reference — Dental Procedures for Non-Dentists</h2><p>These are the core practical techniques drawn from field dental medicine guides. Written for a practitioner with no formal dental training. Study each section before you need it — practicing on oranges and foam pads before attempting on a person is strongly recommended.</p></div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--teal-bg);color:var(--teal)">A</div>
+      <div class="ist-c">
+        <h4>Dental Examination — What You're Looking For</h4>
+        <p>Good lighting (headlamp directed into the mouth) and a dental mirror are the only tools needed for examination. Systematically examine all four quadrants, working from back to front. Check:</p>
+        <ul>
+          <li><strong>Teeth surfaces:</strong> Brown or black spots on enamel = likely decay. Soft, spongy areas when probed = active cavity. Missing fillings or cracked teeth = immediate risk.</li>
+          <li><strong>Gum tissue:</strong> Healthy gums are pale pink and firm. Red, swollen, or bleeding gums = gingivitis (treatable) or periodontitis (serious). Pus at the gum margin = active infection.</li>
+          <li><strong>Swelling:</strong> Any swelling of the jaw, cheek, or floor of mouth = abscess forming. Location matters — swelling spreading below the jaw or to the neck is an emergency.</li>
+          <li><strong>Loose teeth:</strong> Teeth should not move when gently pressed. Mobility = advanced bone loss or trauma injury.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--teal-bg);color:var(--teal)">B</div>
+      <div class="ist-c">
+        <h4>Temporary Filling — Lost or Broken Fillings</h4>
+        <p>A tooth with a lost filling is in immediate danger — exposed dentin (the inner tooth layer) is extremely sensitive and rapidly develops decay. Temporary filling restores the tooth surface and prevents pain.</p>
+        <p><strong>Materials:</strong> Cavit (white pre-mixed paste in a tube) or Dentemp (mix two-component paste). Both are available at pharmacies or survival suppliers.</p>
+        <p><strong>Procedure:</strong></p>
+        <ul>
+          <li>Have patient rinse mouth with warm salt water. Dry the tooth with cotton rolls or gauze pieces packed around it.</li>
+          <li>Using a dental instrument (or cleaned cotton swab), clean any loose debris from the cavity opening.</li>
+          <li>Roll a small ball of Cavit between gloved fingers, press gently into the cavity until it fills and is slightly mounded.</li>
+          <li>Have patient close teeth gently several times to "seat" the filling at bite level. Check that patient doesn't bite down on a high spot — remove excess with a dental instrument.</li>
+          <li>Patient must avoid eating on that side for 1 hour. Temporary fillings last 2–6 weeks with normal use.</li>
+        </ul>
+        <div class="tip">💡 Zinc oxide cement (IRM) is a more durable temporary restoration that mixes to a putty consistency. This is the professional standard for medium-term temporary fillings lasting several months.</div>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--teal-bg);color:var(--teal)">C</div>
+      <div class="ist-c">
+        <h4>Lost Crown — Temporary Re-cementation</h4>
+        <p>A crown (cap) that falls off should be re-cemented within hours. The exposed tooth preparation is extremely sensitive and at high risk of fracture if exposed.</p>
+        <ul>
+          <li>Retrieve the crown. Clean any old cement from inside the crown and from the prepared tooth stub with a toothbrush and salt water.</li>
+          <li>Test-fit the crown: it should seat fully and comfortably. If it doesn't seat, do not force it — there may be a fragment of old cement or a tooth chip preventing seating.</li>
+          <li>Mix Dentemp or zinc oxide cement to a thin consistency. Apply a thin coat to the inside of the crown. Seat the crown firmly. Have patient bite on a folded gauze pad for 5 minutes while cement sets.</li>
+          <li>Remove excess cement from the gum margin with a dental explorer or toothpick. Instruct patient to avoid sticky foods.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--teal-bg);color:var(--teal)">D</div>
+      <div class="ist-c">
+        <h4>Abscess Drainage — Incision and Drainage (I&D)</h4>
+        <p>A fluctuant abscess (soft, fluid-filled swelling that feels like a water balloon under the gum) requires drainage for pain relief and infection control. This is performed in addition to antibiotics, not instead of them.</p>
+        <ul>
+          <li>Apply topical anesthetic gel (Benzocaine 20% or lidocaine gel) to the swelling surface. Wait 2 minutes.</li>
+          <li>Inject 0.5–1 mL of lidocaine 2% with epinephrine into the base of the swelling. Inject slowly. Wait 3–5 minutes for full effect.</li>
+          <li>Using a #11 or #15 scalpel blade, make a single incision through the most fluctuant (softest) point of the swelling, approximately 1 cm long. Pus will drain immediately — have gauze ready.</li>
+          <li>Gently insert a curved hemostat into the incision and open the jaws slightly to break down any loculations (pockets). Allow full drainage.</li>
+          <li>Irrigate the cavity with diluted Betadine (1:10) or saline using an irrigation syringe.</li>
+          <li>Insert a small piece of rubber drain material (cut from a glove finger) loosely into the incision to keep it open for 24–48 hours so drainage continues.</li>
+        </ul>
+        <div class="tip tip-red">⚠ Do not attempt I&D on deep space infections (swelling extending to the floor of mouth, neck, or jaw) without surgical training. These require operating room drainage and airway protection.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">🔥</span>Burn Prevention — Eliminate Burns Before They Happen<span class="xh-sub">Burns are the #1 most common off-grid catastrophic injury</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="ist">
+      <div class="ist-n" style="background:var(--red-bg);color:var(--red)">01</div>
+      <div class="ist-c">
+        <h4>Safe Cooking Setup — Preventing Kitchen Burns</h4>
+        <p><strong>Open fire cooking rules:</strong> Always cook with long-handled tools (minimum 18" reach). Never wear loose synthetic clothing near open flames — it melts into skin. Cotton or wool is far safer. Always have a designated "fire tender" who watches the fire exclusively while others work around it.</p>
+        <p><strong>Rocket stove and camp stove safety:</strong> Set up on a stable, level surface — a tipped stove is the #1 cause of burns. Keep a 3-foot clear radius around any stove. Establish a "no-go zone" (marked with rope or stakes) for children around all cooking fires. Never cook inside a tent or enclosed space — carbon monoxide hazard.</p>
+        <p><strong>Pot and pan handling:</strong> Use oven mitts or heavy leather gloves when handling any metal over heat — metal handles heat-soak rapidly. Place all hot items on a defined "hot zone" area so no one accidentally grabs them. Announce "hot" loudly when moving any heated item.</p>
+        <div class="tip">💡 Stock: 4 pairs of heavy leather welding gloves (better than oven mitts for open fire), a dedicated fire extinguisher (ABC dry chemical, 10-lb minimum) positioned near every cooking area.</div>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--red-bg);color:var(--red)">02</div>
+      <div class="ist-c">
+        <h4>Fire Prevention — Structure and Campfire Safety</h4>
+        <p><strong>Campfire ring:</strong> Always build campfires in a fire ring (ring of rocks at least 10" diameter with no combustible material within 5 ft radius). Never leave unattended. Drown with water, stir, drown again — fire is "out" only when you can hold your hand over the ash pile. Coals can ignite material hours later.</p>
+        <p><strong>Structure fire prevention:</strong> Never run candles unattended. Use hurricane candle holders (glass enclosure) instead of open-flame candles. Position candles on non-combustible surfaces only (ceramic, stone, metal). Establish a "lights out" check before sleep: every flame extinguished, every heat source confirmed off.</p>
+        <p><strong>Fuel storage:</strong> Store all fuel (propane, gasoline, kerosene) in a separate outbuilding, minimum 25 ft from any structure. Label all fuel containers clearly. Never store more fuel indoors than needed for immediate use. A propane leak + spark = catastrophic structure fire.</p>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--red-bg);color:var(--red)">03</div>
+      <div class="ist-c">
+        <h4>Protective Clothing and Children</h4>
+        <p><strong>Children around fire:</strong> Establish a "fire circle" rule: children under 10 must be within arm's reach of an adult when any fire is burning. Designate a specific adult as the "fire watcher" during any cooking event — their only job is watching children around fire. Children should wear cotton or wool near fire, never fleece or nylon.</p>
+        <p><strong>Protective clothing while working:</strong> Long-sleeved cotton or canvas shirts when using any open flame, chainsaw, brush clearing, or welding. Leather boots (not canvas or rubber) when around fire. Keep long hair tied back. Remove dangling jewelry and loose sleeves before any fire-related work.</p>
+        <p><strong>Flash fire protection:</strong> For anyone working with accelerants (starting fires with fuel) — stand to the SIDE of the fire, never directly over it. Use long matches or a long-reach butane lighter. NEVER squirt accelerant onto an already lit fire.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">🦠</span>Infection Prevention — Proactive Hygiene Protocol<span class="xh-sub">Infection is the #1 killer in collapse scenarios — not trauma</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="ist">
+      <div class="ist-n" style="background:var(--purple-bg);color:var(--purple)">01</div>
+      <div class="ist-c">
+        <h4>Hand Hygiene — The Single Most Effective Infection Control</h4>
+        <p><strong>When to wash hands (minimum standards):</strong> Before preparing food, before eating, before any medical procedure, after using the toilet, after handling animals or animal products, after touching any wound or bodily fluid, after handling soil.</p>
+        <p><strong>Without running water:</strong> Use a "tippy-tap" — a 1-gallon jug suspended on a stick that tilts when your foot presses on a rope, providing a hands-free trickle of water to wash over. Pair with bar soap or liquid soap from a pump bottle. Scrub all surfaces of both hands for 20 seconds minimum (sing "Happy Birthday" twice in your head).</p>
+        <p><strong>Hand sanitizer:</strong> 70%+ isopropyl alcohol hand sanitizer (Purell, Kirkland) as primary backup when water is unavailable. Stock 10+ gallons. Shelf life: 3 years before alcohol begins to evaporate. Alcohol kills bacteria and most viruses in 15 seconds contact time — effective against most pathogens but not C. diff spores or norovirus.</p>
+        <p><strong>Isopropyl alcohol (91%) as surface sanitizer:</strong> Spray or wipe down food preparation surfaces, tools used in wound care, and communal contact surfaces daily. Dilute 91% IPA to 70% with water for maximum bactericidal effectiveness (higher concentration is actually less effective).</p>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--purple-bg);color:var(--purple)">02</div>
+      <div class="ist-c">
+        <h4>Sanitation Infrastructure — Preventing Fecal-Oral Transmission</h4>
+        <p>The most catastrophic disease risk in collapse is fecal contamination of food and water — cholera, typhoid, hepatitis A, and dysentery all spread this way and can kill within days.</p>
+        <p><strong>Latrine setup:</strong> Locate all waste disposal minimum 200 ft from any water source and downhill/downwind from your living area. Dig catholes minimum 6" deep for individual use. For group living, dig a trench latrine: 12" wide × 36" deep × 4–6 ft long. Cover waste with a thin layer of soil or ash after each use. Move location when trench is 2/3 full.</p>
+        <p><strong>Toilet paper alternatives:</strong> Stock 2,000+ rolls. When depleted: smooth stones, large smooth leaves (test for skin irritation first), water bidet (squeeze bottle of clean water). Bury ALL toilet paper — burning risks fire in dry climates.</p>
+        <p><strong>Kitchen hygiene:</strong> Separate cutting boards for raw meat vs. vegetables (use color-coded boards). Wash all produce in clean water before consumption. All meat and eggs must be cooked fully — no undercooked animal products. Wash dishes in water with added bleach (1 tsp per gallon) or boiled water.</p>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--purple-bg);color:var(--purple)">03</div>
+      <div class="ist-c">
+        <h4>Wound Monitoring — Early Detection Saves Lives</h4>
+        <p>In a grid-down scenario, even a minor cut can become a life-threatening infection within days. Every wound must be monitored at least twice daily.</p>
+        <p><strong>Early infection signs (start antibiotics immediately):</strong></p>
+        <ul>
+          <li>Increasing redness spreading beyond the wound edge (not just at the wound itself)</li>
+          <li>Warmth and swelling increasing rather than decreasing after 24–48 hours</li>
+          <li>Purulent discharge (yellow, green, or cloudy fluid — not clear)</li>
+          <li>Fever above 100.4°F (38°C) — take temperature twice daily for any wound patient</li>
+          <li>Red streaks extending from the wound toward the body (lymphangitis — urgent, very serious)</li>
+          <li>Patient feels systemically ill (nausea, chills, fatigue beyond what's expected)</li>
+        </ul>
+        <p><strong>Clean wounds daily:</strong> Rinse with diluted Betadine (1:10 with clean water — light tea color) or saline (1/4 tsp non-iodized salt per cup of boiled/cooled water). Apply fresh dressing. Do not use hydrogen peroxide — it destroys healthy tissue and impairs healing.</p>
+        <div class="tip tip-red">⚠ Red streaks moving up a limb = blood poisoning (septicemia). This is a true emergency requiring immediate antibiotics (Cephalexin 500mg four times daily) and aggressive monitoring. Without hospital care, mortality is high. Start antibiotics within the hour.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TRAUMA -->
+<div class="sec-head"><h3>🩸 Trauma & Emergency Response</h3><div class="sec-line"></div></div>
+
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">🩸</span>Hemorrhage Control — Stop the Bleed<span class="xh-sub badge b-red" style="padding:2px 8px">LIFE THREAT — 3-5 min to death from arterial bleed</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="ist">
+      <div class="ist-n" style="background:var(--red-bg);color:var(--red)">01</div>
+      <div class="ist-c">
+        <h4>Tourniquet Application — C-A-T (Combat Application Tourniquet)</h4>
+        <p><strong>Step by step:</strong></p>
+        <ul>
+          <li>Slide the limb through the red-tipped loop. Position 2–3 inches ABOVE (toward heart from) the wound. NEVER over a joint.</li>
+          <li>Pull the free strap end to tighten snugly around the limb.</li>
+          <li>Twist the windlass (black rod) clockwise until bleeding stops completely. One or two additional turns after bleeding stops.</li>
+          <li>Lock windlass into clip. Do NOT release in the field.</li>
+          <li>Note the time applied — write it in marker on the tourniquet tab or on the patient's forehead. Time matters.</li>
+        </ul>
+        <p><strong>Does it hurt?</strong> Yes — a properly applied tourniquet causes significant pain. This means it is working. A tourniquet that doesn't hurt is probably not tight enough to stop arterial bleeding. Tighten more.</p>
+        <div class="tip tip-red">⚠ Only purchase genuine North American Rescue (NAR) C-A-T tourniquets. Amazon counterfeit TQs have failed in real emergencies. Buy from NAR direct or a verified medical supplier.</div>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--red-bg);color:var(--red)">02</div>
+      <div class="ist-c">
+        <h4>Wound Packing with QuikClot / Celox</h4>
+        <p>For wounds where a tourniquet cannot be applied (groin, armpit, neck, shoulder), packing with hemostatic gauze is the intervention.</p>
+        <p><strong>Step by step:</strong></p>
+        <ul>
+          <li>Put on gloves. Open QuikClot Combat Gauze or Celox Gauze package.</li>
+          <li>Use your fingers to find the deepest part of the wound — the bleeding source. Packing starts here, not at the surface.</li>
+          <li>Pack gauze tightly into the wound from the bottom up, pressing firmly with your finger or fist. Layer more gauze until wound is completely filled and mounded above skin level.</li>
+          <li>Apply firm, direct pressure with both hands for 3 full minutes (QuikClot) or 1 minute (Celox). Use body weight. Do NOT lift to check — timing restarts if you release early.</li>
+          <li>Wrap with Israeli bandage to maintain pressure. Do not remove packing in the field.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--red-bg);color:var(--red)">03</div>
+      <div class="ist-c">
+        <h4>Chest Wound — Tension Pneumothorax Prevention</h4>
+        <p>A penetrating chest wound (gunshot, stab) that is NOT sealed allows air to accumulate in the chest cavity with each breath, progressively collapsing the lung and eventually pushing the heart sideways — rapidly fatal.</p>
+        <p><strong>Hyfin Vent Chest Seal application:</strong></p>
+        <ul>
+          <li>Expose the full chest. Find ALL entry AND exit wounds — seal both.</li>
+          <li>Dry the skin completely with gauze (seal won't stick to wet skin).</li>
+          <li>Remove backing, center seal over wound, press firmly from center outward.</li>
+          <li>If patient worsens after sealing (gasping, dropping BP, cyanosis): "burp" the seal — lift one edge briefly to release trapped air, then re-seal.</li>
+        </ul>
+        <p><strong>Improvised seal:</strong> Cut a credit card or piece of plastic to size. Tape 3 sides with medical tape or duct tape — leave the 4th side open as a flutter valve. This improvised "3-sided occlusive dressing" is the emergency substitute.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">🦷</span>Dental Emergency Treatment<span class="xh-sub">Abscess, extraction, pain management</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="ist">
+      <div class="ist-n" style="background:var(--amber-bg);color:var(--amber)">01</div>
+      <div class="ist-c">
+        <h4>Dental Abscess — Treat Immediately</h4>
+        <p>A dental abscess is an infected pocket of pus at the root of a tooth or in the gum. Without treatment, it spreads to the jaw, neck, and airway — a dental abscess can cause life-threatening airway obstruction within days.</p>
+        <p><strong>Antibiotic treatment (start within hours, not days):</strong></p>
+        <ul>
+          <li>First choice: Amoxicillin 500mg every 8 hours × 7 days</li>
+          <li>Penicillin allergy: Clindamycin 300mg every 6 hours × 7 days</li>
+          <li>Not improving in 48 hours: Add Metronidazole 500mg every 8 hours to the Amoxicillin</li>
+        </ul>
+        <p><strong>Pain control:</strong> Ibuprofen 600–800mg every 6–8 hours with food. Oil of Cloves (eugenol) applied directly to the tooth with a cotton pellet — potent topical anesthetic.</p>
+        <p><strong>Drainage:</strong> If a soft, fluctuant (fluid-filled) swelling is visible on the gum, it can be drained. Apply topical lidocaine gel, then make a small nick with a #15 scalpel. Allow pus to drain, then rinse the area with diluted Betadine. This provides immediate pain relief.</p>
+        <div class="tip tip-red">⚠ LUDWIG'S ANGINA: If swelling extends to floor of mouth, under the chin, or patient has difficulty swallowing or breathing — this is an airway emergency requiring aggressive antibiotics and possibly surgical neck drainage. Elevate head of bed, start IV antibiotics (Penicillin + Metronidazole if available), and watch airway continuously.</div>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--amber-bg);color:var(--amber)">02</div>
+      <div class="ist-c">
+        <h4>Tooth Extraction — Step by Step</h4>
+        <p><strong>Anesthesia first (no exceptions):</strong></p>
+        <ul>
+          <li>For lower teeth: Inferior alveolar nerve block. Inject lidocaine 2% with epinephrine slowly into the inner cheek in line with the lower molars, 1 cm above the bite line, angling toward the back of the mouth. Aspirate before injecting (pull back plunger slightly — if blood appears, reposition). Inject 1.5–2 mL slowly over 60 seconds. Wait 5 full minutes.</li>
+          <li>For upper teeth: Infiltration technique. Inject at the mucobuccal fold (the crease between upper gum and inner lip) directly above the root apex of the target tooth. 1 mL slowly. Wait 3–5 minutes.</li>
+        </ul>
+        <p><strong>Elevation before extraction (the step most people skip):</strong> Insert a dental elevator (thin curved blade) into the space between the tooth and surrounding bone. Rotate to stretch and break the periodontal ligament. Work all four sides. The tooth should begin to feel looser before forceps are ever applied. This is the key to a successful extraction.</p>
+        <p><strong>Extraction:</strong> Apply forceps firmly at the gumline (not the crown). Apply steady pressure into the socket (apical pressure) while rocking side-to-side. The tooth should loosen gradually over 60–90 seconds. Remove with a controlled lifting motion. Pack socket immediately with gauze — patient bites for 30 minutes.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BURNS TREATMENT -->
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">🔥</span>Burn Assessment & Treatment<span class="xh-sub">Cooling · Dressing · Silvadene · Fluid management</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="ist">
+      <div class="ist-n" style="background:var(--red-bg);color:var(--red)">01</div>
+      <div class="ist-c">
+        <h4>Immediate Cooling — 20 Minutes, No Exceptions</h4>
+        <p>Cool the burn under <strong>cool (NOT ice) running water for 20 continuous minutes</strong>, even if started up to 3 hours after the injury. This single step reduces burn depth, pain, and long-term scarring more than anything else. Water temperature: 59–77°F (15–25°C) — comfortably cool, not cold.</p>
+        <p><strong>Never apply:</strong> Butter, toothpaste, egg whites, honey, ice, or any home remedy. These trap heat, promote infection, and delay healing. Only exception: fresh aloe vera gel from a freshly cut plant can soothe minor 1st-degree sunburns.</p>
+        <p><strong>Burn severity:</strong> 1st degree = red, painful, no blisters (sunburn level). 2nd degree = blisters, deep pink/red, very painful. 3rd degree = white, waxy, or charred, often painless due to nerve destruction — the lack of pain is not reassuring.</p>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--red-bg);color:var(--red)">02</div>
+      <div class="ist-c">
+        <h4>Rule of Nines — Assessing Burn Severity</h4>
+        <p>In adults: Head = 9%, each arm = 9%, chest = 9%, abdomen = 9%, upper back = 9%, lower back = 9%, each thigh = 9%, each lower leg = 9%, genitals = 1%. Burns over <strong>20% TBSA (total body surface area)</strong> cause massive fluid loss — force aggressive oral hydration. A 4-ounce cup of clear liquid every 15 minutes minimum.</p>
+        <p><strong>Critical burn locations:</strong> Even small burns to hands, feet, face, genitals, or joints require priority treatment — functional loss in these areas is devastating in a survival scenario.</p>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--red-bg);color:var(--red)">03</div>
+      <div class="ist-c">
+        <h4>Daily Wound Care Protocol</h4>
+        <ul>
+          <li>Gently remove old dressing by soaking in clean water if adherent. Do not rip off.</li>
+          <li>Rinse burn wound gently with clean saline. Pat dry with sterile gauze.</li>
+          <li>Apply Silvadene (silver sulfadiazine 1% cream) in a layer 1–2mm thick over the entire burn. This is your most critical burn medication — antimicrobial and soothing.</li>
+          <li>Cover with Mepitel One (silicone contact layer) or Telfa non-adherent pad. Then wrap with rolled gauze. Secure — do not wrap tightly (swelling is expected and will tighten dressing over time).</li>
+          <li>Repeat every 24 hours or when dressing becomes saturated, soiled, or the patient reports increased pain.</li>
+        </ul>
+        <p><strong>Blisters:</strong> Leave intact if under 1 cm — they protect the wound. Drain large, tense blisters by puncturing at the edge with a sterile needle. Leave blister roof in place as a biological dressing.</p>
+        <div class="tip">💡 Stock: Silvadene 1% cream × 4 large jars (400g each), Mepitel One silicone dressings × 20 sheets, burn gel sheets × 20.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHILDBIRTH -->
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">👶</span>Emergency Childbirth — Field Obstetrics<span class="xh-sub">Supporting a mother through all 3 stages of labor</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="ist">
+      <div class="ist-n" style="background:var(--blue-bg);color:var(--blue)">01</div>
+      <div class="ist-c">
+        <h4>Before Labor Begins — Preparation Checklist</h4>
+        <p>Gather: clean sheets, clean towels, a bowl of warm water, a bulb suction syringe, clean shoelaces or cord ties (boiled 10 min), clean scissors (boiled 10 min), clean blanket for baby, nitrile gloves. Wash your hands thoroughly for 2 full minutes with soap before any contact.</p>
+        <p><strong>Key knowledge:</strong> Most births (90%+) are completely normal and require no intervention — your primary job is to support the mother, keep things sterile, and watch for problems. Active labor = contractions 3–4 min apart, each lasting 60+ seconds. "Bloody show" (mucus plug) is normal. Water breaking is normal. <strong>Green or brown amniotic fluid = meconium (fetal stress) — handle delivery gently and suction immediately.</strong></p>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--blue-bg);color:var(--blue)">02</div>
+      <div class="ist-c">
+        <h4>Delivery — Stage 2</h4>
+        <p><strong>Pushing:</strong> When the mother has an urge to push AND is fully dilated (pressure and fullness feeling, not just contraction), she pushes down as if having a bowel movement during contractions. Rest between contractions. Stay calm and reassuring — "you are doing perfectly."</p>
+        <p><strong>As head crowns:</strong> Apply warm compress to the perineum (the tissue between vaginal opening and anus). Place palm gently against baby's head to slow delivery and prevent tearing — "breathe, don't push" when crowning. Check for nuchal cord (cord around neck) — if present, gently loop it over the head.</p>
+        <p><strong>Delivering shoulders:</strong> After head delivers, guide gently DOWN to deliver upper shoulder, then UP for lower shoulder. Baby slides out quickly — be ready to support a slippery newborn. Dry vigorously immediately with a clean towel. Place skin-to-skin on mother's chest and cover both.</p>
+        <p><strong>If baby doesn't cry in 30 seconds:</strong> Rub the back and soles of feet vigorously with a towel. Suction mouth then nose with bulb syringe. Most babies respond. If not breathing at 1 minute: begin infant CPR — 30 compressions (2 fingers, center of chest, below nipple line, 1.5" depth) followed by 2 tiny puffs of air (seal over mouth AND nose).</p>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--blue-bg);color:var(--blue)">03</div>
+      <div class="ist-c">
+        <h4>Placenta & Postpartum Hemorrhage</h4>
+        <p><strong>Cord cutting:</strong> Wait 1–3 minutes before cutting (delayed cord clamping delivers 50–100mL of extra blood to the baby). Tie two sterile cord ties at 2 cm and 4 cm from baby's abdomen. Cut between ties with sterile scissors.</p>
+        <p><strong>Placenta (Stage 3):</strong> Delivers 5–30 minutes after baby. DO NOT pull the cord. When signs of separation (gush of blood, cord lengthening), ask mother to bear down gently with next urge. Inspect placenta for completeness — if it appears torn, retained fragments cause hemorrhage and infection.</p>
+        <p><strong>Postpartum hemorrhage (#1 maternal killer):</strong> More than 500mL blood loss after delivery is abnormal. Immediately: (1) Massage the uterus firmly through the abdomen in circular motions until it firms up. (2) Place baby to breast — breastfeeding releases oxytocin which contracts the uterus and stops bleeding. (3) If available: Misoprostol 600mcg sublingually (under tongue) or rectally.</p>
+        <div class="tip tip-red">⚠ Stock: Misoprostol (Cytotec) 200mcg tablets × 20, sterile cord ties, bulb syringe × 2, sterile gloves × 10 pairs. These items occupy almost no space and are irreplaceable.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RADIATION / ELECTRICAL SHOCK -->
+<div class="sec-head"><h3>⚡ Radiation & Electrical Hazards</h3><div class="sec-line"></div></div>
+
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">☢</span>Radiation Exposure — Assessment & Treatment<span class="xh-sub">Nuclear event, dirty bomb, or CME/geomagnetic storm exposure</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="ist">
+      <div class="ist-n" style="background:var(--purple-bg);color:var(--purple)">01</div>
+      <div class="ist-c">
+        <h4>Types of Radiation Events & Immediate Action</h4>
+        <p><strong>Nuclear detonation:</strong> If you see a flash, immediately DROP and cover (face down, hands under body). Do not look at the flash — retinal burn at 50+ miles radius. After the blast wave passes, immediately move perpendicular to the wind direction to avoid the fallout plume. Get inside a substantial structure within 10–15 minutes — the first 24 hours of fallout are most lethal. Shelter in place for a minimum of 24 hours; 72 hours significantly reduces radiation exposure.</p>
+        <p><strong>CME / Geomagnetic storm (Davidson ECDO relevance):</strong> A severe Carrington-level event causes massive X-ray and proton flux. The primary health risk is the secondary effects: grid failure, medical system collapse. Direct radiation health risk from a CME is primarily to pilots and high-altitude travelers. Ground-level exposure increase is real but not immediately lethal — focus on the infrastructure collapse risks.</p>
+        <p><strong>Dirty bomb / radiological dispersal device:</strong> Distance and time are your primary defenses. Evacuate the immediate area. Remove outer clothing (removes ~80% of surface contamination). Shower with soap and water (do NOT scrub — gentle washing). Avoid touching face until decontaminated.</p>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--purple-bg);color:var(--purple)">02</div>
+      <div class="ist-c">
+        <h4>Potassium Iodide (KI) — Thyroid Protection</h4>
+        <p>KI tablets block the thyroid from absorbing radioactive iodine-131 (a primary component of nuclear fallout). <strong>Take ONLY if advised by official sources or if nuclear fallout is confirmed.</strong></p>
+        <p><strong>Dosage:</strong> Adults 130mg, children 3–18 years 65mg, infants under 1 year 32mg. Take once every 24 hours. Begin within 1–4 hours BEFORE or up to 4 hours AFTER radioactive iodine exposure. Do NOT take more than directed — excess KI causes serious thyroid damage.</p>
+        <p><strong>Stock:</strong> KI tablets (IOSAT brand, FDA-approved) × 14-day supply per person. Cost: ~$10 per person for 14 days. Do not substitute non-pharmaceutical potassium iodide or seaweed supplements.</p>
+        <div class="tip">💡 KI only protects the thyroid from one type of radiation. It does not protect against external gamma radiation or other radioactive particles. Do NOT rely on it as "radiation protection" broadly — shelter and distance are the primary defenses.</div>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--purple-bg);color:var(--purple)">03</div>
+      <div class="ist-c">
+        <h4>Acute Radiation Syndrome (ARS) — Recognition & Supportive Care</h4>
+        <p><strong>Signs of significant radiation exposure (ARS):</strong> Nausea and vomiting within 1–6 hours (earlier onset = higher dose). Fatigue, weakness. Hair loss beginning 10–14 days after exposure. Easy bruising and bleeding (bone marrow failure). Skin redness without other cause.</p>
+        <p><strong>Supportive care (no cure — only supportive treatment available without hospital):</strong></p>
+        <ul>
+          <li>Aggressive hydration — IV saline if available, oral rehydration if not</li>
+          <li>Prevent infection: prophylactic antibiotics (Ciprofloxacin 500mg twice daily) as immune system is compromised</li>
+          <li>Caloric nutrition: bone marrow recovery requires significant nutritional support</li>
+          <li>Wound care: even minor cuts may not heal normally — treat all wounds as high-infection-risk</li>
+          <li>Prochlorperazine or Ondansetron (Zofran) for nausea management to maintain oral hydration</li>
+        </ul>
+        <p><strong>Dosimetry:</strong> Stock personal dosimeters (Radiation Alert Dosimeter, ~$100) and a Geiger counter (GQ GMC-300S, ~$80) so you can measure actual exposure and make informed decisions rather than guessing.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">⚡</span>Electrical Shock — Response & Treatment<span class="xh-sub">Solar systems, downed lines, improvised electrical hazards</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="ist">
+      <div class="ist-n" style="background:var(--amber-bg);color:var(--amber)">01</div>
+      <div class="ist-c">
+        <h4>Scene Safety — Do Not Become a Second Victim</h4>
+        <p><strong>STOP before touching a shock victim.</strong> If they are still in contact with a live electrical source, touching them will electrocute you too. <strong>Turn off the power source first</strong> — circuit breaker, battery disconnect, or main shutoff. If power cannot be turned off, use a dry wooden board, dry rope, or dry rubber material to push the person away from the source. NEVER use metal or wet materials.</p>
+        <p>A 12V solar system can deliver fatal current under the right conditions. A 48V battery bank can kill. Do not assume any electrical system is "too small to hurt you."</p>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--amber-bg);color:var(--amber)">02</div>
+      <div class="ist-c">
+        <h4>Post-Shock Assessment & Treatment</h4>
+        <p><strong>Immediately after removal from source:</strong></p>
+        <ul>
+          <li>Check responsiveness: tap shoulders, call name loudly. If unresponsive and not breathing — start CPR immediately. Electrical shock commonly causes ventricular fibrillation (heart quivering, not pumping). CPR must begin within 4 minutes for survivable outcome.</li>
+          <li>Check for entry and exit wounds (current travels through the body — there is always an entry point and an exit point, often a foot or hand). Both may have burns.</li>
+          <li>Do not assume internal damage is minor because external burns look small. Electrical current travels along nerves and blood vessels, causing deep internal tissue destruction and potentially kidney failure (from myoglobin released by destroyed muscle).</li>
+        </ul>
+        <p><strong>Aggressive hydration:</strong> Force at least 1 liter of water per hour for 4–6 hours after significant shock — this protects the kidneys from myoglobin damage. If urine becomes dark (cola-colored), this is myoglobinuria — continue aggressive fluids.</p>
+        <p><strong>Cardiac monitoring:</strong> Any significant electrical shock can cause delayed cardiac arrhythmia — heart rhythm abnormalities that develop hours later. Keep the patient at rest, monitored closely for 6–12 hours. Pulse check every 15 minutes.</p>
+        <div class="tip tip-red">⚠ Electrical shock patients often look "fine" initially and then deteriorate rapidly. Never let an electrical shock patient be alone for 12 hours after the event.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VOLCANIC ASH -->
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">🌋</span>Volcanic Ash Event — Preparation & Medical Response<span class="xh-sub">Relevant to all three target regions — Cascades, Basin volcanism</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="ist">
+      <div class="ist-n" style="background:var(--red-bg);color:var(--red)">01</div>
+      <div class="ist-c">
+        <h4>Regional Volcanic Risk</h4>
+        <p><strong>Boise, ID:</strong> Cascades chain (Mt. St. Helens, Mt. Rainier, Mt. Hood) 250–400 miles northwest. A major eruption sends ash plumes east/northeast depending on prevailing winds. The 1980 Mt. St. Helens eruption deposited measurable ash in Boise.</p>
+        <p><strong>Prescott, AZ:</strong> San Francisco Volcanic Field (Flagstaff, 80 miles northeast). Sunset Crater last erupted ~1085 CE. A new eruption here would likely produce significant ash fall in Prescott depending on wind direction.</p>
+        <p><strong>Reno, NV:</strong> Long Valley Caldera (eastern Sierra, ~200 miles south) is an active resurgent caldera. A major eruption would be catastrophic for the entire region. Cascade volcanism also relevant.</p>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--red-bg);color:var(--red)">02</div>
+      <div class="ist-c">
+        <h4>During Ash Fall — Immediate Actions</h4>
+        <ul>
+          <li><strong>Stay indoors immediately.</strong> Close all windows, doors, dampers, and fireplace flues. Seal gaps with wet towels or tape. Turn off HVAC systems — they pull outside air in and spread ash through the ductwork.</li>
+          <li><strong>Respiratory protection:</strong> N95 respirator minimum. P100 respirator (half-face with P100 filters) is superior — volcanic ash particles are 0.5–10 microns and can cause permanent lung damage (silicosis) from repeated exposures. Stock 50+ N95 masks per person and 4 P100 half-face respirators with spare filters.</li>
+          <li><strong>Eye protection:</strong> Goggles (not glasses) when outdoors. Ash particles cause corneal abrasion. Flush eyes with clean water immediately if exposed.</li>
+          <li><strong>Skin coverage:</strong> Cover ALL skin when outdoors — long sleeves, gloves, hat. Ash is mildly caustic (alkaline) and causes skin irritation with prolonged contact. Wet ash is slippery — dangerous on any walking surface.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--red-bg);color:var(--red)">03</div>
+      <div class="ist-c">
+        <h4>Medical Treatment — Ash-Related Conditions</h4>
+        <p><strong>Respiratory irritation (most common):</strong> Cough, irritated throat, difficulty breathing. Treatment: move to clean air immediately, rinse mouth and nose with clean water, rest. For significant respiratory distress: bronchodilators (albuterol inhaler — stock 10+ per person with known respiratory conditions, and 4+ for the group generally). Prednisone for severe inflammation if available.</p>
+        <p><strong>Eye exposure:</strong> Flush with clean water continuously for 10–15 minutes. Do NOT rub eyes. If pain persists after flushing, tetracaine eye drops (topical anesthetic) for immediate relief, and antibiotic eye drops (ciprofloxacin 0.3%) for 5 days if abrasion suspected.</p>
+        <p><strong>Roof/structure collapse:</strong> Wet volcanic ash weighs 5–10× more than dry ash. Even 4 inches of wet ash on a roof can exceed design load. Clear ash from roofs continuously during any significant ashfall event using brooms and shovels. Do this from the ground with long-handled tools when possible — the ash-covered roof is extremely slippery.</p>
+        <p><strong>Water contamination:</strong> All surface water must be treated as contaminated during and after an ash event. Ash is highly alkaline (pH 8–11), contains sulfur compounds, heavy metals, silica, and caustic mineral oxides. Use only stored or well water. If well is open or unprotected, seal and flush before use.</p>
+        <p><strong>Long-term supplies needed:</strong> N95/P100 respirators × 50+ per person, goggles × 4 per person, plastic sheeting and tape for sealing structures, HVAC filters to replace after ash contamination, roof-clearing tools (brooms, shovels, long-handled scrapers).</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PHARMACEUTICAL CACHE -->
+<div class="sec-head"><h3>💊 Pharmaceutical Cache</h3><div class="sec-line"></div></div>
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">💊</span>Complete Drug & Supply Cache<span class="xh-sub badge b-red" style="padding:2px 8px">Acquire now — before supply chains break</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="tw"><table class="dt">
+      <thead><tr><th>Drug / Supply</th><th>Primary Use</th><th>Stock Target</th><th>Fish Antibiotic Equiv.</th></tr></thead>
+      <tbody>
+        <tr><td>Amoxicillin 500mg</td><td>General infection, dental, respiratory</td><td class="td-g">500 tabs</td><td>Fish Mox / Moxifish</td></tr>
+        <tr><td>Doxycycline 100mg</td><td>Tick-borne illness (Lyme, RMSF), respiratory, wound</td><td class="td-g">200 caps</td><td>Fish Doxy</td></tr>
+        <tr><td>Metronidazole 500mg</td><td>Anaerobic wound infection, dental abscess, GI</td><td class="td-g">200 tabs</td><td>Fish Zole</td></tr>
+        <tr><td>Ciprofloxacin 500mg</td><td>GI infection, UTI, wound, anthrax post-exposure</td><td class="td-g">200 tabs</td><td>Fish Flox</td></tr>
+        <tr><td>Cephalexin 500mg</td><td>Skin infections, wounds, dental</td><td class="td-g">200 tabs</td><td>Fish Flex</td></tr>
+        <tr><td>TMP-SMX (Bactrim DS)</td><td>MRSA skin infections, UTI</td><td class="td-a">200 tabs</td><td>Not available OTC</td></tr>
+        <tr><td>Clindamycin 300mg</td><td>Dental (pen-allergic), skin, MRSA, anaerobic</td><td class="td-a">200 caps</td><td>Not available OTC</td></tr>
+        <tr><td>Misoprostol (Cytotec) 200mcg</td><td>Postpartum hemorrhage, GI ulcer treatment</td><td class="td-a">20 tabs</td><td>No equiv.</td></tr>
+        <tr><td>Potassium Iodide (KI) 130mg</td><td>Thyroid protection from radioactive iodine</td><td class="td-a">14-day/person</td><td>IOSAT brand only</td></tr>
+        <tr><td>Ondansetron (Zofran) 4mg</td><td>Nausea/vomiting — critical for maintaining hydration</td><td class="td-g">100 tabs</td><td>No equiv.</td></tr>
+        <tr><td>Prednisone 20mg</td><td>Severe inflammation, allergic reaction, respiratory</td><td class="td-a">50 tabs</td><td>No equiv.</td></tr>
+        <tr><td>Albuterol inhaler</td><td>Asthma, bronchospasm from ash/smoke inhalation</td><td class="td-a">×10 inhalers</td><td>No equiv.</td></tr>
+        <tr><td>Epinephrine auto-injector</td><td>Anaphylaxis (bee sting, severe allergy)</td><td class="td-r">×4 pens</td><td>No equiv.</td></tr>
+        <tr><td>Silvadene cream 1%</td><td>Burns — antimicrobial silver sulfadiazine dressing</td><td class="td-r">4 jars (400g)</td><td>No equiv.</td></tr>
+        <tr><td>Lidocaine 1% + 2% w/ epi</td><td>Local anesthesia for wound repair, dental</td><td class="td-r">50 vials each</td><td>No equiv.</td></tr>
+        <tr><td>Aspirin 325mg</td><td>Heart attack protocol, fever, pain, anti-clot</td><td class="td-g">500 tabs</td><td>OTC everywhere</td></tr>
+        <tr><td>Ibuprofen 800mg</td><td>Pain, inflammation, fever</td><td class="td-g">500 tabs</td><td>OTC everywhere</td></tr>
+        <tr><td>Diphenhydramine (Benadryl)</td><td>Allergy, anaphylaxis support, sleep</td><td class="td-g">500 tabs</td><td>OTC everywhere</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tip">💡 Fish antibiotics (Thomas Labs) are pharmaceutical-grade identical to human formulations. They do not require a prescription in most US states. Store in original sealed bottles in a cool, dark location. Most antibiotics retain full potency for 5–10 years past printed expiration when stored properly.</div>
+  </div>
+</div>
+
+<!-- EMBEDDED FIELD REFERENCE: WHERE THERE IS NO DOCTOR — KEY PROTOCOLS -->
+<div class="sec-head"><h3>📖 Embedded Field References</h3><div class="sec-line"></div></div>
+
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">📖</span>Field Reference — "Where There Is No Doctor" Key Medical Protocols<span class="xh-sub">Essential procedures for non-physician emergency care</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="banner ban-green" style="margin-bottom:18px"><h2>📖 Field Medical Reference</h2><p>These protocols are drawn from field medicine guides written specifically for use by non-physicians in remote settings without hospital access. They represent minimum viable care — not ideal care. If any resource exists to obtain proper medical help, exhaust it first.</p></div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--green-bg);color:var(--green)">A</div>
+      <div class="ist-c">
+        <h4>Patient Assessment — The Primary Survey (ABCDE)</h4>
+        <p>Every injured or sick patient gets a systematic primary survey before any treatment begins. Do this in order — skipping steps costs lives.</p>
+        <ul>
+          <li><strong>A — Airway:</strong> Is the airway open? Can the patient speak? If unconscious, tilt head back, lift chin, look-listen-feel for breathing. Jaw thrust if spinal injury suspected. Clear visible obstructions with a gloved finger sweep.</li>
+          <li><strong>B — Breathing:</strong> Is the patient breathing? Count breaths per minute (normal: 12–20). Look for chest rise symmetry (asymmetry = possible pneumothorax). Seal any chest wounds. Administer rescue breaths if not breathing (1 breath every 5 seconds).</li>
+          <li><strong>C — Circulation:</strong> Is the patient bleeding significantly? Stop life-threatening bleeding first (tourniquet, wound packing). Check pulse (carotid at neck). Check skin — pale, cold, clammy skin = shock developing.</li>
+          <li><strong>D — Disability (Neurological):</strong> What is the level of consciousness? Use AVPU scale: Alert (knows who/where/when) → Verbal (responds to voice) → Pain (responds to pain stimulus) → Unresponsive. Check pupils — equal and reactive to light is normal.</li>
+          <li><strong>E — Exposure:</strong> Expose and examine the entire body — remove all clothing. Look for additional injuries. Then cover the patient to prevent hypothermia.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--green-bg);color:var(--green)">B</div>
+      <div class="ist-c">
+        <h4>Shock — Recognition and Treatment</h4>
+        <p>Shock is inadequate blood flow to vital organs. The most common cause in a trauma/survival scenario is hypovolemic shock (blood or fluid loss). It is a medical emergency that kills within minutes to hours without treatment.</p>
+        <p><strong>Signs of shock (in order of progression):</strong></p>
+        <ul>
+          <li>Early: Anxiety, restlessness, heart rate elevated (over 100 BPM), skin cool and pale</li>
+          <li>Moderate: Skin cold and clammy, confused, rapid weak pulse, blood pressure dropping</li>
+          <li>Late: Loss of consciousness, very rapid weak pulse, skin mottled and gray, breathing irregular — approaching death</li>
+        </ul>
+        <p><strong>Treatment:</strong></p>
+        <ul>
+          <li>Stop all bleeding immediately — this is the priority above everything else</li>
+          <li>Lay patient flat. Elevate legs 12 inches (not if spinal, head, chest, or abdominal injury suspected)</li>
+          <li>Maintain body warmth — hypothermia dramatically worsens shock</li>
+          <li>Oral fluids if conscious and no abdominal injury: water, diluted oral rehydration salts every few minutes</li>
+          <li>IV normal saline if available and trained (run wide open initially in severe shock)</li>
+          <li>Do NOT give food, alcohol, or medications by mouth in significant shock</li>
+        </ul>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--green-bg);color:var(--green)">C</div>
+      <div class="ist-c">
+        <h4>Dehydration — Assessment and Oral Rehydration Therapy (ORT)</h4>
+        <p>Dehydration from diarrhea, vomiting, heat, or insufficient intake is a major killer in collapse scenarios — especially in children. Oral rehydration is often more effective than IV fluids if the patient can keep fluids down.</p>
+        <p><strong>Dehydration severity assessment:</strong></p>
+        <ul>
+          <li>Mild: Dry mouth, dark urine, slightly thirsty. Treatment: drink water freely.</li>
+          <li>Moderate: Sunken eyes, skin "tents" when pinched (stays up for 1–2 seconds), no tears when crying, very thirsty, reduced urination. Requires ORT.</li>
+          <li>Severe: Sunken fontanel in infants, skin tents &gt;2 seconds, no urination for 8+ hours, lethargy, inability to drink. Requires IV fluids — oral if IV not possible.</li>
+        </ul>
+        <p><strong>Oral Rehydration Solution (ORS) — make from scratch:</strong> 1 liter of clean water + 6 level teaspoons of sugar + 1/2 level teaspoon of salt. This recipe closely replicates WHO standard ORS and maximizes water absorption in the intestine. Give 1 cup (250 mL) every 30 minutes for adults, smaller amounts more frequently for children.</p>
+        <div class="tip">💡 Stock pre-made ORS packets (DripDrop, Pedialyte powder, Liquid IV) — they are lightweight and last years. But knowing the recipe above means you can make it from basic pantry supplies indefinitely.</div>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--green-bg);color:var(--green)">D</div>
+      <div class="ist-c">
+        <h4>Fever — Assessment and Management Without Hospital</h4>
+        <p>Fever is the body fighting infection. Most fevers are not dangerous and should not be aggressively suppressed. The cause of the fever matters more than the number.</p>
+        <p><strong>Fever guidelines:</strong></p>
+        <ul>
+          <li>Below 102°F (38.9°C): Monitor. Encourage fluids. Remove excess clothing. No medication required unless patient is very uncomfortable.</li>
+          <li>102–104°F (38.9–40°C): Ibuprofen 400–600mg every 6–8 hours OR acetaminophen 650mg every 6 hours. Cool compresses on forehead and armpits. Aggressive oral hydration (fever causes water loss through skin).</li>
+          <li>Above 104°F (40°C): Medical urgency. Start both ibuprofen AND acetaminophen alternating every 3 hours. Tepid (not cold) water sponge bath to whole body. Search for infection source — this level of fever has a serious cause.</li>
+          <li>Any fever in an infant under 3 months, or any fever with stiff neck + headache + light sensitivity (meningitis signs): immediately start antibiotics (doxycycline 100mg twice daily) and aggressive treatment.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--green-bg);color:var(--green)">E</div>
+      <div class="ist-c">
+        <h4>CPR — Adult, Child, and Infant</h4>
+        <p><strong>Adult CPR (over 8 years):</strong> Place heel of one hand on center of chest (lower half of breastbone). Place second hand on top. Arms straight. Compress 2–2.4 inches deep at 100–120 compressions per minute (tempo of "Stayin' Alive" by Bee Gees). Allow full chest recoil between compressions. After every 30 compressions, give 2 rescue breaths (tilt head back, seal over mouth, breath until chest visibly rises). If not trained in CPR, compression-only (hands-only) CPR is nearly as effective for adults — keep compressing without stopping.</p>
+        <p><strong>Child CPR (1–8 years):</strong> Same technique but use one hand only (or two fingers for very small children). Compress 2 inches deep. Same 30:2 ratio.</p>
+        <p><strong>Infant CPR (under 1 year):</strong> Two fingers on center of chest, just below nipple line. Compress 1.5 inches, 30 times. Give 2 tiny gentle puffs — just enough to see tiny chest rise (an adult breath volume would over-inflate an infant's lungs).</p>
+        <div class="tip">💡 Get hands-on CPR training at a Red Cross class or community first aid course NOW. Knowing the steps intellectually is not the same as having done the physical motions. Hands-on training takes 2 hours and is free or very low cost at most community centers.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">📖</span>Field Reference — "Ditch Medicine" Surgical Principles (Coffee)<span class="xh-sub">Field surgery for the non-surgeon — key techniques</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="banner ban-purple" style="margin-bottom:18px"><h2>📖 Field Surgery Reference</h2><p>These principles are drawn from field surgical medicine guides for austere environments. Performing surgery without training is dangerous — but in a true grid-down scenario, knowing these principles may save a life. Study, practice on simulation materials, and take hands-on training whenever possible.</p></div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--purple-bg);color:var(--purple)">A</div>
+      <div class="ist-c">
+        <h4>Wound Closure Decision Guide — When to Suture vs. Leave Open</h4>
+        <p>The most dangerous mistake in field wound management is closing a contaminated wound. A closed contaminated wound traps infection and creates an anaerobic (no-oxygen) environment that dramatically accelerates bacterial growth — potentially creating life-threatening deep tissue infection within 24 hours.</p>
+        <p><strong>Close primarily (suture immediately) — only if ALL of these are true:</strong></p>
+        <ul>
+          <li>Wound is less than 6 hours old</li>
+          <li>Wound was caused by a clean mechanism (sharp knife, clean glass)</li>
+          <li>Wound is thoroughly irrigated with 200–500 mL of diluted Betadine or saline</li>
+          <li>No significant contamination (dirt, feces, animal bite, rusty metal)</li>
+          <li>No signs of infection already present</li>
+        </ul>
+        <p><strong>Leave open (delayed primary closure) — use this for:</strong> Contaminated wounds of any kind, animal bites, wounds over 6 hours old, any wound where you're uncertain about contamination level, puncture wounds. Pack loosely with saline-moistened gauze. Change dressing daily. Close by secondary intention (the wound closes from inside out on its own over 10–14 days) or attempt suture at 4–5 days if no infection has developed.</p>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--purple-bg);color:var(--purple)">B</div>
+      <div class="ist-c">
+        <h4>Simple Interrupted Suture — Step by Step</h4>
+        <p>The simple interrupted suture is the only technique a novice needs to learn. It is reliable, allows individual sutures to be removed if infection develops, and is forgiving of imperfect technique.</p>
+        <p><strong>Materials needed:</strong> Needle driver (or sturdy hemostatic forceps), tissue forceps (or small forceps), appropriate suture (3-0 or 4-0 nylon for skin), scissors, good lighting, gloves, irrigated and anesthetized wound.</p>
+        <p><strong>Step-by-step:</strong></p>
+        <ul>
+          <li>Grasp the curved needle with needle driver 2/3 back from the tip (not at the tip, which is fragile).</li>
+          <li>Evert the wound edge slightly using tissue forceps. Pierce the skin at 90° to the surface, 4–5mm from the wound edge.</li>
+          <li>Rotate your wrist to drive the needle in an arc through the tissue. Exit the opposite wound edge 4–5mm from the edge, at the same depth as entry.</li>
+          <li>Pull suture through, leaving a 2–3 cm tail on the entry side. Do not pull tightly yet.</li>
+          <li><strong>Instrument tie:</strong> Loop the long suture end around the needle driver twice, then grasp the short tail with the needle driver tip and pull it through the loops. Pull perpendicular to the wound — this seats the first throw. Repeat with a single loop in the opposite direction to lock it. Trim tails to 5mm.</li>
+          <li>Space sutures 5–8mm apart along the wound. They should bring wound edges together without blanching the skin (blanching = too tight, cuts off circulation).</li>
+          <li><strong>Removal timing:</strong> Face: 5 days. Scalp: 7 days. Trunk/extremity: 10–14 days.</li>
+        </ul>
+        <div class="tip">💡 Practice this technique on chicken breast, pork belly, or a foam suture practice pad before attempting on a person. Suture practice kits are available online for $15–$25. One hour of practice makes the technique intuitive. Five hours makes it reliable under stress.</div>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--purple-bg);color:var(--purple)">C</div>
+      <div class="ist-c">
+        <h4>Abscess Incision and Drainage (I&D)</h4>
+        <p>An abscess is a walled-off collection of pus. It will not respond to antibiotics alone — it must be drained. Antibiotics treat the surrounding tissue infection and prevent spread; drainage empties the pocket.</p>
+        <ul>
+          <li><strong>Confirm it's ready:</strong> Fluctuance (the fluid-filled balloon feeling) means the abscess is "pointing" and ready to drain. A firm, non-fluctuant swelling is still organizing — treat with antibiotics and warm compresses until it points.</li>
+          <li><strong>Anesthesia:</strong> Inject lidocaine 1% around (not into) the abscess at the base, creating a ring block. Injecting into an abscess is painful and less effective due to the acidic pH inside.</li>
+          <li><strong>Incision:</strong> Make a single bold linear incision through the most fluctuant point with a #11 scalpel. Make it large enough — a small nick closes and the abscess reforms. For a golf-ball-sized abscess, a 1–1.5 cm incision is appropriate.</li>
+          <li><strong>Blunt exploration:</strong> Insert a closed curved hemostat into the incision and open the jaws. Rotate to break down all internal pockets. Allow pus to drain completely. Irrigate the cavity copiously with saline or diluted Betadine.</li>
+          <li><strong>Packing:</strong> Pack the cavity loosely with iodoform gauze (antiseptic-impregnated gauze ribbon). Leave the end protruding from the incision. Change packing daily for 3–5 days as the cavity fills in from inside.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end medical tab -->
+
+
+<!-- ═══════════════════════════════════════════════════
+     FOOD TAB
+════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-food" data-title="Section 3 — Food &amp; Caloric Operations">
+
+<div class="banner ban-green">
+  <h2>🌾 ECDO / Davidson Cycle — Agricultural Strategy</h2>
+  <p>Crustal displacement events are associated with reduced solar output, altered precipitation, and potential "impact winter" dust-loading scenarios that can kill crops for 1–3 seasons. A <strong>protein/fat-focused food strategy</strong> (animal fats, legumes, root vegetables) provides caloric resilience when carbohydrate crops fail. Heirloom seeds adapted to your elevation and latitude are non-negotiable — off-the-shelf "survival seed vaults" are often optimized for lowland growing conditions.</p>
+</div>
+
+<div class="stat-strip">
+  <div class="stat-box"><div class="stat-val" style="color:var(--green)">2,000</div><div class="stat-lbl">Min Cal/Day Sedentary</div></div>
+  <div class="stat-box"><div class="stat-val" style="color:var(--amber)">3,500</div><div class="stat-lbl">Cal/Day Manual Labor</div></div>
+  <div class="stat-box"><div class="stat-val" style="color:var(--blue)">1 year</div><div class="stat-lbl">Min Store Target</div></div>
+  <div class="stat-box"><div class="stat-val" style="color:var(--red)">3 yr+</div><div class="stat-lbl">ECDO Scenario Target</div></div>
+</div>
+
+<div class="sec-head"><h3>📦 Long-Term Food Storage</h3><div class="sec-line"></div></div>
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">📦</span>Core Storage System — Heaven's Harvest / LDS Protocol<span class="xh-sub">25–30 year shelf life items, calorie-dense, complete nutrition</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="tw"><table class="dt">
+      <thead><tr><th>Item</th><th>Storage Life</th><th>Per Person / Year</th><th>Calorie Density</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Hard White Wheat (mylar + O2 absorber)</td><td class="td-g">25–30 yr</td><td>300 lbs</td><td class="td-b">~1,500 cal/lb</td><td>Grind for flour (hand mill required). Complete calories.</td></tr>
+        <tr><td>White Rice (oxygen-absorbed, sealed bucket)</td><td class="td-g">25+ yr</td><td>100 lbs</td><td class="td-b">~1,600 cal/lb</td><td>Easiest to prepare. Pair with beans for complete protein.</td></tr>
+        <tr><td>Rolled Oats (sealed mylar)</td><td class="td-g">25–30 yr</td><td>100 lbs</td><td class="td-b">~1,700 cal/lb</td><td>Fastest prep: 5 min boil or cold soak overnight.</td></tr>
+        <tr><td>Pinto / Black / Navy Beans (sealed)</td><td class="td-g">25–30 yr</td><td>60 lbs</td><td class="td-b">~1,500 cal/lb</td><td>With corn/grains: complete protein. Requires soaking and long cook.</td></tr>
+        <tr><td>Freeze-Dried Meat (Heaven's Harvest, Thrive)</td><td class="td-g">25 yr</td><td>60 lbs equiv.</td><td class="td-a">~500–900 cal/lb</td><td>Add water, ready in 5–10 min. Critical for morale and protein.</td></tr>
+        <tr><td>Coconut Oil / Ghee (sealed tin)</td><td class="td-a">3–5 yr rotate</td><td>24 lbs</td><td class="td-a">~3,500 cal/lb</td><td>Highest calorie density of any food. Critical fat supply.</td></tr>
+        <tr><td>Lard / Rendered Tallow (sealed mason jar)</td><td class="td-a">1–2 yr rotate</td><td>40 lbs</td><td class="td-a">~3,500 cal/lb</td><td>Render yourself from pork/beef fat. Free if you raise animals.</td></tr>
+        <tr><td>Honey (raw, sealed mason jar)</td><td class="td-g">Indefinite</td><td>30 lbs</td><td class="td-b">~1,380 cal/lb</td><td>Antibacterial, wound care, caloric. Never expires.</td></tr>
+        <tr><td>Salt (iodized, sealed poly bag)</td><td class="td-g">Indefinite</td><td>20 lbs</td><td>—</td><td>For preservation (curing, lacto-fermentation). Stock 3× what you think you need.</td></tr>
+        <tr><td>Powdered Whole Milk (sealed mylar)</td><td class="td-g">20–25 yr</td><td>60 lbs</td><td class="td-b">~2,300 cal/lb</td><td>Complete fat + protein + calcium source. Critical for children.</td></tr>
+        <tr><td>Whey Protein Powder (sealed)</td><td class="td-a">2–5 yr rotate</td><td>50 lbs</td><td class="td-b">~1,600 cal/lb</td><td>Supplemental protein. Mix with water. High shelf life when stored cool/dark.</td></tr>
+        <tr><td>Canned Sardines / Mackerel / Salmon</td><td class="td-a">3–5 yr</td><td>60 cans/mo</td><td class="td-a">~900 cal/can</td><td>Omega-3s, protein, fat. Ready to eat. Rotate stock continuously.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tip tip-green">✅ Heaven's Harvest 3-month and 1-year buckets are excellent starting points. LDS Home Storage Centers (Bishop's Storehouse) offer the best cost-per-calorie for bulk sealed grains and legumes — open to non-members in most areas.</div>
+  </div>
+</div>
+
+<div class="sec-head"><h3>🐓 Animal Husbandry & Processing</h3><div class="sec-line"></div></div>
+
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">🐔</span>Chickens — Processing & Butchering Guide<span class="xh-sub">Dual-purpose: eggs + meat. Heritage breeds preferred.</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="ist">
+      <div class="ist-n" style="background:var(--amber-bg);color:var(--amber)">01</div>
+      <div class="ist-c"><h4>Setup & Dispatch</h4><p>Recommended breeds: <strong>Barred Plymouth Rock</strong> or <strong>Buff Orpington</strong> (both excellent egg layers and table birds). Keep 2 hens per person for adequate egg supply (5–6 eggs/week/hen). Keep 1 rooster per 8–10 hens for breeding.</p><p><strong>Humane dispatch (cervical dislocation):</strong> Hold bird firmly upside-down by legs in one hand. With other hand, place index and middle finger on each side of the skull base, thumb under the beak. Rapid, firm, downward stretch while simultaneously pushing skull backward. The bird goes limp immediately — spinal cord is severed. This is the accepted humane method used by commercial processors worldwide. Alternative: sharp hatchet on a chopping block.</p></div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--amber-bg);color:var(--amber)">02</div>
+      <div class="ist-c"><h4>Scalding & Plucking</h4><p>Submerge carcass in 145–150°F water for 45–60 seconds, moving continuously. Too hot = cooked skin. Too cool = feathers won't release. Immediately transfer to a large container of cool water. Pull feathers in the direction of growth — they slide free easily. Stubborn pin feathers: remove with pliers or the back of a knife. The rubber finger covers sold for this purpose work very well.</p></div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--amber-bg);color:var(--amber)">03</div>
+      <div class="ist-c"><h4>Eviscerating (Gutting) — Step by Step</h4>
+        <ul>
+          <li>Remove head (twist and cut at neck). Remove feet (twist sharply at hock joint — the tendons pull free cleanly leaving clean leg bones).</li>
+          <li>Make a shallow horizontal cut just above the vent (anus). Pinch skin up and away from organs — do NOT puncture intestines.</li>
+          <li>Insert two fingers, work around the organs, and pull the entire contents out as a single unit.</li>
+          <li>Reach into the neck cavity to remove the crop (food sac) from the front.</li>
+          <li>Scrape kidneys and lung tissue from the spine cavity with your finger.</li>
+          <li>Rinse thoroughly with cold water inside and out. Refrigerate or cook within 2 hours in warm weather.</li>
+        </ul>
+        <p><strong>Save everything:</strong> Liver, heart, and cleaned gizzard are excellent eating (high nutrition). Boil feet and bones for collagen-rich broth. Render the fat globules inside the body cavity into chicken fat (schmaltz) — excellent cooking fat.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">🐰</span>Rabbits — Processing Guide<span class="xh-sub">Highest feed-to-protein conversion of any animal</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="ist">
+      <div class="ist-n" style="background:var(--blue-bg);color:var(--blue)">01</div>
+      <div class="ist-c"><h4>Dispatch & Hanging</h4><p>Recommended breeds: <strong>New Zealand White</strong> or <strong>Californian</strong>. 1 doe + 1 buck = 200+ lbs of meat per year. <strong>Dispatch:</strong> Hold rabbit firmly by hind legs. Place thumb and fingers of other hand on either side of the skull base. Quick, sharp, downward stretch while pushing skull upward and backward — cervical dislocation. The rabbit goes limp immediately. Hang immediately by hind legs from a hook.</p></div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--blue-bg);color:var(--blue)">02</div>
+      <div class="ist-c"><h4>Skinning — The "Glove" Method</h4>
+        <ul>
+          <li>Cut through the skin only (not muscle) around both hock joints. Slit down the inside of each leg to the vent area, connecting the cuts at the center.</li>
+          <li>Grip the skin at the incision and pull firmly downward. On a fresh carcass, the skin peels off in one motion like removing a glove — over the body, front legs, and head.</li>
+          <li>Cut off head and feet. The pelt (skin) can be dried, scraped, and tanned — rabbit fur is warm and useful.</li>
+        </ul></div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--blue-bg);color:var(--blue)">03</div>
+      <div class="ist-c"><h4>Gutting & Critical Warning</h4><p>Make a careful shallow incision from vent to rib cage. The intestines slide out. Remove all organs. Save liver and kidneys (excellent nutrition). Rinse carcass with cold water.</p>
+        <div class="tip tip-red">⚠ RABBIT STARVATION: Rabbit meat is extremely lean — nearly pure protein with almost no fat. A diet of ONLY rabbit leads to protein poisoning (nausea, weakness, cachexia) within weeks. ALWAYS supplement with fat sources: lard, tallow, ghee, oil, or other fatty animals. This is why fat storage is so critical.</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">🐐</span>Goats — Processing Guide<span class="xh-sub">Milk, cheese, meat. Nigerian Dwarf or Nubian recommended.</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="ist">
+      <div class="ist-n" style="background:var(--green-bg);color:var(--green)">01</div>
+      <div class="ist-c"><h4>Dispatch & Bleeding</h4><p><strong>Firearm dispatch:</strong> .22 LR or pistol to the brain — most humane. Aim at the intersection of diagonal lines from the base of each ear to the opposite eye (the "X" method on the frontal skull). Death is instantaneous. Immediately cut both jugular veins at the throat for complete blood drainage. Hang upside-down by hind legs — allow 10–15 minutes for full bleed-out. Complete drainage = significantly better meat flavor and shelf life.</p></div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--green-bg);color:var(--green)">02</div>
+      <div class="ist-c"><h4>Skinning — Fist Technique</h4><p>Cut around each hock and slit down the inside of each leg to center. Start peeling hide away from the legs. Use a balled fist pushing between hide and the thin fascia layer underneath — this "fist method" is faster and cleaner than a knife and prevents accidental punctures. Continue peeling the hide over the body and down like a sweater. Remove head and feet.</p></div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--green-bg);color:var(--green)">03</div>
+      <div class="ist-c"><h4>Evisceration & Aging</h4><p>Make a careful incision from sternum to pelvis (pinch skin up away from organs before cutting). The rumen (goat's large first stomach) is very large — be extremely careful not to puncture it. Remove all organs. Split the sternum with a hatchet to access chest cavity — remove heart (save) and lungs. Do NOT rinse with water — wipe clean with a dry cloth only (water introduces bacteria to the cut surfaces).</p><p><strong>Aging for tenderness:</strong> Hang carcass for 24–48 hours below 40°F if possible. Rigor mortis passes and muscle fibers relax, dramatically improving tenderness. In warm weather, process and begin preservation immediately. An adult goat yields 25–40 lbs of usable meat.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">🐷</span>Pigs — Processing Guide<span class="xh-sub">200 lbs pork + lard from one pig. Butcher in November.</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="ist">
+      <div class="ist-n" style="background:var(--amber-bg);color:var(--amber)">01</div>
+      <div class="ist-c"><h4>Dispatch & Scalding vs. Skinning</h4><p><strong>Dispatch:</strong> .22 LR to the brain (between eyes, angled slightly downward toward brainstem). Immediately follow with throat cut (both jugulars) for complete blood drainage. Collect blood in a bucket — blood pudding (blood sausage) is extremely caloric and nutrient-dense.</p><p><strong>Scalding (traditional, preserves fat-rich skin):</strong> Water at 148–152°F. Submerge and agitate the carcass for 3–5 minutes until hair loosens. Use a bell scraper or stiff brush to remove all hair — the skin is preserved and renders into excellent chicharrones. Requires a very large vessel (150+ gal capacity) and significant fire. <strong>Alternative if equipment unavailable:</strong> Skin the pig like a large goat — faster but you lose the skin.</p></div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--amber-bg);color:var(--amber)">02</div>
+      <div class="ist-c"><h4>Butchering Sequence</h4><ul>
+        <li>Remove head (save for headcheese — extremely collagen-rich). Remove front and rear legs at joint.</li>
+        <li>Split carcass down the spine with a hand saw or hatchet. This is the most physically demanding step — use a sharp hatchet and controlled strikes.</li>
+        <li>Remove the leaf lard (large fat deposits around the kidneys) — this is the highest quality lard available. Render immediately into cooking fat.</li>
+        <li>Process into primary cuts: hams (rear), shoulders (front), pork belly (side), loin (back), ribs. Each cut can be further broken down with a boning knife.</li>
+      </ul></div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--amber-bg);color:var(--amber)">03</div>
+      <div class="ist-c"><h4>Preservation — Salt Curing & Lard Rendering</h4><p><strong>Salt curing hams and shoulders:</strong> Use a dry cure mixture: 1 lb non-iodized salt + 1/4 lb brown sugar + 1 tsp Prague Powder #1 (pink curing salt) per 5 lbs of meat. Rub generously into all surfaces. Refrigerate or hang in cool space (below 45°F) for 1 week per inch of thickness at the thickest point. After curing, smoke at 165–180°F for 12–16 hours. Result: shelf-stable for months without refrigeration.</p><p><strong>Lard rendering:</strong> Cut all fat into small pieces. Place in a large pot with 1 cup water (prevents scorching). Cook on very low heat, stirring occasionally, for 2–4 hours until all liquid fat has rendered and solids (cracklings) have turned golden. Strain through cheesecloth into clean mason jars. Seal. Store in cool, dark location — lasts 1+ year without refrigeration.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- DANGEROUS BERRIES -->
+<div class="sec-head"><h3>🍇 Dangerous Berries — Western Highlands — Do NOT Eat</h3><div class="sec-line"></div></div>
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">☠</span>Toxic Berry Species — ID Guide for Boise, Prescott, Reno Regions<span class="xh-sub badge b-red" style="padding:2px 8px">When in doubt, go without</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="banner ban-red" style="margin-bottom:16px"><h2>⚠ Cardinal Rule</h2><p>If you cannot 100% positively identify a berry — do NOT eat it. Poisoning in a grid-down scenario with no hospital access is potentially fatal. Positive ID requires cross-referencing multiple features: leaf shape, berry cluster pattern, stem texture, growth habitat. One feature match is never enough.</p></div>
+    <div class="tw"><table class="dt">
+      <thead><tr><th>Species</th><th>Appearance</th><th>Location / Habitat</th><th>Toxicity</th></tr></thead>
+      <tbody>
+        <tr><td class="td-r">Baneberry (Actaea rubra)</td><td>Bright red OR white berries with black dot at tip, in loose clusters on tall stems. White variant called "doll's eyes."</td><td>Moist forests, streambanks. Idaho mountains, NorCal Sierra. All three regions.</td><td class="td-r">Cardiac toxins — even a few berries can cause cardiac arrest in children. White berries more toxic than red.</td></tr>
+        <tr><td class="td-r">Deadly Nightshade (Atropa belladonna)</td><td>Single, shiny BLACK cherries with star-shaped green calyx. Very sweet — dangerously appealing taste.</td><td>Disturbed areas, roadsides, old homesteads. All western states.</td><td class="td-r">Contains atropine/scopolamine. 3–5 berries fatal to a child. Dilated pupils, rapid heart, hallucinations, coma.</td></tr>
+        <tr><td class="td-r">Bittersweet Nightshade (Solanum dulcamara)</td><td>Small oval berries ripening green → yellow → red. Clusters like tiny tomatoes. Vining plant, purple potato-like flowers.</td><td>Roadsides, fence lines, disturbed soils. Very common throughout all three regions.</td><td class="td-r">Solanine toxin. Nausea, hallucinations, convulsions. Green berries most toxic.</td></tr>
+        <tr><td class="td-r">Water Hemlock (Cicuta douglasii)</td><td>Small round greenish-white berries in flat-topped umbrella clusters. Hollow stem. Faint parsnip smell when crushed.</td><td>Near streams, ponds, wet meadows throughout all three regions.</td><td class="td-r">MOST VIOLENTLY TOXIC PLANT IN NORTH AMERICA. Cicutoxin causes fatal seizures in 15–30 minutes. Do not touch.</td></tr>
+        <tr><td class="td-r">Pokeweed (Phytolacca americana)</td><td>Large dark purple-black berries in long grape-like clusters on bold magenta/red stems. Very large plant (5–10 ft).</td><td>Roadsides, forest edges, disturbed areas. Boise and Reno foothill areas.</td><td class="td-r">All parts toxic. Roots most dangerous. Berries cause severe GI distress, potentially fatal in children.</td></tr>
+        <tr><td class="td-r">Buckthorn (Rhamnus cathartica)</td><td>Small round shiny black berries in clusters along thorny branches. Often confused with chokecherry.</td><td>Invasive shrub throughout western states. Common in disturbed areas.</td><td>Violent explosive diarrhea and vomiting — severely dehydrating in scenario with limited water reserves.</td></tr>
+        <tr><td class="td-r">White Baneberry / Doll's Eyes (Actaea pachypoda)</td><td>Pure white berries with distinctive black dot tip, on thick red pedicels. Unmistakable once seen — memorize this one specifically.</td><td>Idaho and NorCal mountain forests. Moist, shaded areas.</td><td class="td-r">Rapid cardiac arrest possible. Considered one of the most dangerous plants in North America. Memorize this appearance.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tip tip-green">✅ Safe Western Foothills Berries: Serviceberries (Amelanchier), Huckleberries (Vaccinium), Wild Gooseberries, Rose Hips (Rosa species), Elderberries (Sambucus — cook before eating, raw have mild toxin). Always positive ID before eating. Stock: "Edible Wild Plants of the Pacific Northwest" (Elpel) + "Poisonous Plants of the Western United States" — cross-reference both. App: iNaturalist (offline capable).</div>
+  </div>
+</div>
+
+<!-- ELEVATION PLANTING -->
+<div class="sec-head"><h3>🌱 Heirloom Seeds & Planting Guide</h3><div class="sec-line"></div></div>
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">🌱</span>Elevation Planting Guide — 2,000–4,000 ft<span class="xh-sub">Short season varieties · Last frost May 10–30 · First frost Sep 10–30</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="tw"><table class="dt">
+      <thead><tr><th>Crop</th><th>Days to Harvest</th><th>Direct Sow / Transplant</th><th>Elevation Notes</th></tr></thead>
+      <tbody>
+        <tr><td class="td-g">Siberian Kale</td><td>50–60</td><td>Direct sow Apr 15 or transplant</td><td>Cold-hardy to 10°F, frost sweetens flavor. Year-round with frost cloth below 3,500 ft.</td></tr>
+        <tr><td class="td-g">Bush Snap Beans</td><td>50–60</td><td>Direct sow after last frost</td><td>Succession sow every 2 weeks until Aug 1. High calorie + protein return per sq ft.</td></tr>
+        <tr><td class="td-g">Potatoes (Kennebec)</td><td>70–90</td><td>Plant mid-May</td><td>Best caloric return per sq ft. Hill up soil 3× during season. Store in root cellar 6–8 months.</td></tr>
+        <tr><td class="td-g">Delicata / Butternut Squash</td><td>80–100</td><td>Start indoors 3 wks before transplant</td><td>Best caloric density. Store 3–6 months. Short-season types above 3,500 ft.</td></tr>
+        <tr><td class="td-g">Amaranth (grain type)</td><td>95–120</td><td>Direct sow May 15</td><td>Drought tolerant, complete protein grain. 100,000 seeds per plant. Harvest when seed heads dry Sep–Oct.</td></tr>
+        <tr><td class="td-a">Garlic (hardneck)</td><td>Plant Oct, harvest Jul</td><td>Plant before first hard freeze</td><td>Best mountain crop. Antibacterial, calorie dense. Replant largest cloves annually — self-perpetuating.</td></tr>
+        <tr><td class="td-g">Turnips / Rutabagas</td><td>45–60</td><td>Direct sow Aug 1</td><td>Fall harvest. Store in-ground under mulch through early winter. High caloric root crop.</td></tr>
+        <tr><td class="td-g">Sunflower (Mammoth)</td><td>80–90</td><td>Direct sow mid-May</td><td>High-fat oil seeds. 1,000+ seeds per head. Stake above 3,000 ft for wind. Harvest when head droops.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tip tip-green">✅ Seed Sources: Baker Creek Heirloom Seeds (rareseeds.com), Seed Savers Exchange (seedsavers.org), Territorial Seed Company. Store seeds in mylar bags with oxygen absorbers + desiccant, inside sealed 5-gallon buckets, underground at 50–55°F. Test viability annually with damp paper towel germination test — 7 out of 10 seeds = 70% germination rate.</div>
+  </div>
+</div>
+
+</div><!-- end food tab -->
+
+
+<!-- ═══════════════════════════════════════════════════
+     SECURITY TAB
+════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-security" data-title="Section 4 — Security Operations">
+
+<div class="banner ban-red">
+  <h2>⚡ Collapse Threat Timeline — Davidson / ECDO Model</h2>
+  <p><strong>Phase 1 (Days 0–72):</strong> Urban centers destabilize, opportunistic crime surges, refugees move along major highways. <strong>Phase 2 (Weeks 2–8):</strong> Organized groups expand territory, desperate refugees. <strong>Phase 3 (Months 2+):</strong> Resource raiding by semi-organized groups who have scouted your area. Your location and resources become known over time — OPSEC and community cohesion are the decisive survival factors.</p>
+</div>
+
+<div class="stat-strip">
+  <div class="stat-box"><div class="stat-val" style="color:var(--green)">4+</div><div class="stat-lbl">Adults Min for Rotation</div></div>
+  <div class="stat-box"><div class="stat-val" style="color:var(--amber)">72 hr</div><div class="stat-lbl">Critical Threat Window</div></div>
+  <div class="stat-box"><div class="stat-val" style="color:var(--blue)">3</div><div class="stat-lbl">Patrol Positions Min</div></div>
+  <div class="stat-box"><div class="stat-val" style="color:var(--red)">0</div><div class="stat-lbl">Police Response Assumed</div></div>
+</div>
+
+<div class="sec-head"><h3>👁 Observation Posts — No Electricity Required</h3><div class="sec-line"></div></div>
+
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">👁</span>Observation Post Setup — Siting & Equipment<span class="xh-sub">See threats before they see you — distance = time = survival</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="ist">
+      <div class="ist-n" style="background:var(--amber-bg);color:var(--amber)">01</div>
+      <div class="ist-c">
+        <h4>Where to Position Observation Posts (OPs)</h4>
+        <p><strong>Principle: Elevation + Cover + Concealment + Communication.</strong> An OP should give the observer a commanding view of all approach routes while remaining invisible to people approaching.</p>
+        <ul>
+          <li><strong>Primary OP:</strong> Locate at the highest terrain feature within 200–400 yards of your position that overlooks the main road access, driveway entrance, and any likely foot approach routes. A hillside, ridge, or elevated rock formation is ideal.</li>
+          <li><strong>Secondary OP:</strong> Cover the approach vectors that the primary OP cannot see — typically a rear or flank approach. Place this 150–300 yards from the structure on the opposite side from the primary OP.</li>
+          <li><strong>Cover vs. concealment:</strong> Concealment hides you (tall grass, brush). Cover protects you from fire (boulders, tree trunks, dirt berms). Your OP should ideally have both — position behind a large rock or earthen berm with natural brush in front for concealment. Never sit in the skyline — always have terrain or vegetation behind you.</li>
+          <li><strong>Fields of view:</strong> From each OP, map exactly what you can and cannot see. Walk the routes an intruder would take and note where they would be visible from your OP position. Mark any dead ground (areas you cannot observe) — these become patrol priorities.</li>
+        </ul>
+        <div class="tip">💡 At your 3 target locations: Boise foothills have excellent ridge terrain for OP placement. Prescott's Williamson Valley has multiple rock formations and small hills ideal for concealed observation. Reno's South foothills have very open terrain — concealment requires careful use of rocks and shadow. Scout OP locations on your next site visit and mark GPS coordinates.</div>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--amber-bg);color:var(--amber)">02</div>
+      <div class="ist-c">
+        <h4>No-Electricity OP Equipment</h4>
+        <ul>
+          <li><strong>Binoculars (8×42 minimum):</strong> Vortex Diamondback 10×42 HD (~$180) or Bushnell Engage 10×42 (~$150). Essential for identifying approaching persons at 1/4 to 1/2 mile before they can identify you. Store in padded case in OP, protected from weather.</li>
+          <li><strong>Spotting scope:</strong> Vortex Diamondback 20–60×80 on a tripod for extended observation without arm fatigue. Identifies faces, weapons, and vehicle types at 400–800 yards.</li>
+          <li><strong>Night observation:</strong> AGM Global Vision Rattler TS19-256 thermal monocular (~$700) or Pulsar Axion Key XM22 (~$900). These devices detect body heat at 300+ yards in complete darkness — no IR illuminator required (passive, undetectable). Battery operated — 4–8 hrs per charge. Stock 6× 18650 rechargeable batteries + solar charger.</li>
+          <li><strong>Hand mirror / signal mirror:</strong> For daytime line-of-sight communication between OP and base. 3 flashes = all clear. 5 rapid flashes = incoming threat. Establish codes before deployment. Visible at 5+ miles on a clear day — use only when confirmed no threat is observing your position.</li>
+          <li><strong>Baofeng UV-5R radio:</strong> One per OP position. Pre-programmed channel, daily code words. 15-minute check-in protocol.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--amber-bg);color:var(--amber)">03</div>
+      <div class="ist-c">
+        <h4>Physical OP Construction — No Power Needed</h4>
+        <ul>
+          <li><strong>Hide position:</strong> Use local natural materials to build a "hide" around your OP — stack rocks to eye-level on approach-facing sides, weave brush into a screen in front. Break up your silhouette entirely. A person in a good hide position at 100 yards can be looked at directly and not seen.</li>
+          <li><strong>Comfort for long watch:</strong> Install a rudimentary seat (flat rock, wooden plank, folding camp stool). A cold, uncomfortable observer is an inattentive observer. Rotate OP duty every 1–2 hours to maintain alertness.</li>
+          <li><strong>Log and map:</strong> Each OP watch maintains a written log: time, observation, description of any persons/vehicles observed (direction, speed, description). Over days and weeks, patterns become visible — the "delivery truck that appears every day" vs. something new and suspicious.</li>
+          <li><strong>Passive alarm systems:</strong> String fishing line with cans across approaches to the OP itself. If someone is stalking your OP position, this provides warning. Position the alarm 50 yards below/behind the OP on approach routes.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sec-head"><h3>🔒 OPSEC & Perimeter</h3><div class="sec-line"></div></div>
+
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">🔒</span>OPSEC — Operational Security<span class="xh-sub badge b-red" style="padding:2px 8px">The most dangerous threat already knows you</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="ist">
+      <div class="ist-n" style="background:var(--red-bg);color:var(--red)">01</div>
+      <div class="ist-c">
+        <h4>The Pre-Event OPSEC Audit</h4>
+        <p>The families who survived Argentina 2001, Bosnia 1992–1995, and Venezuela's current collapse were not always the best armed — they were the most disciplined about who knew what they had. Research consistently shows that the most dangerous threats come from people who already know you have supplies.</p>
+        <p><strong>Do now:</strong> Search your name, address, and username on Facebook, Instagram, Reddit, and Google. Delete any content that references: stored food, firearms, property layout, backup power, water storage, or any preparedness activity. Assume anything posted online is permanently accessible to anyone in your community.</p>
+        <p><strong>Trust hierarchy:</strong> Tier 1 (full operational knowledge): immediate household only. Tier 2 (general awareness): trusted friends/neighbors in your security group. Tier 3 (need-to-know only): extended community. Never brief Tier 3 on your supply level or defensive capabilities.</p>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--red-bg);color:var(--red)">02</div>
+      <div class="ist-c">
+        <h4>Light, Sound, and Smell Discipline</h4>
+        <ul>
+          <li><strong>Light:</strong> A single candle is visible 300+ yards at night. Install blackout curtains on all windows (heavy fabric or doubled dark plastic sheeting). Use red or green lights inside — shortest range, least conspicuous. Zero white light outside at night.</li>
+          <li><strong>Smell:</strong> Cooking odors travel 1/4 mile on a calm night. Bacon frying, bread baking, coffee — all are beacons. Cook during daylight. Use a rocket stove (minimal smoke) instead of open campfire. Propane cooktop at night = no smoke at all.</li>
+          <li><strong>Sound:</strong> A generator running at 3am is audible at 1/4 mile. Run all power-intensive tasks during daylight hours. Use battery banks charged by solar during the day. Brief all family members: no raised voices, no shouting — keep sound discipline consistently.</li>
+          <li><strong>Trash:</strong> A motivated person in your trash can accurately estimate your food supply, number of occupants, and medical conditions. Burn all food packaging, bury cans, compost all food waste. Do not leave any trash containers visible.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--red-bg);color:var(--red)">03</div>
+      <div class="ist-c">
+        <h4>The Gray Man Property — Looking Like a Low-Value Target</h4>
+        <p><strong>Your property should signal:</strong> "These people have nothing worth the risk." Deferred maintenance (a perfectly manicured property signals resources). No visible solar panels or satellite dishes on exterior if possible. Run-down vehicles. Overgrown rather than manicured landscaping (also provides cover). No tactical gear, flags, or symbols visible from the road.</p>
+        <p><strong>Cover story:</strong> Develop and rehearse a consistent narrative for your entire group: "We have almost nothing left, we're struggling like everyone else." Practice with children — they are the vulnerability in cover story discipline. Brief them in age-appropriate terms and role-play the scenario until their response is automatic.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">🏰</span>Perimeter Systems — No-Electricity Options<span class="xh-sub">Layered defense begins 300+ ft from structure</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="ist">
+      <div class="ist-n" style="background:var(--amber-bg);color:var(--amber)">01</div>
+      <div class="ist-c">
+        <h4>Outer Perimeter (300+ ft) — Passive Early Warning</h4>
+        <ul>
+          <li><strong>Tripwire fishing line alarms:</strong> Monofilament 30–50 lb test strung at ankle height (8–10 inches off ground) between stakes or trees across all foot approach paths. Tie 4–6 aluminum cans containing small rocks/gravel to the line — any contact causes loud rattling. Cost: $5–$10 per line. Reset easily after triggering. Cover all approach angles.</li>
+          <li><strong>Thorny barrier planting (long-term):</strong> Plant hawthorn (Crataegus), pyracantha (firethorn), or climbing roses along fence lines now. Mature thorny hedgerows are more effective than barbed wire, look natural from the road, and don't announce "this is a fortified position." Takes 2–3 years to mature — plant this season.</li>
+          <li><strong>Natural channel funneling:</strong> Use existing terrain, brush piles, and timber to channel any foot approach toward your monitored and covered chokepoints. Someone approaching through thick brush makes noise and is slowed — someone walking a clear path moves silently and quickly. Make the cleared paths go where you want them to go.</li>
+          <li><strong>Solar trail cameras (passive surveillance):</strong> Stealth Cam or Browning trail cameras with solar panels and SD card storage. Position on all approach vectors, 200–400 ft from structure. Review cards daily. No power infrastructure needed. Waterproof, weatherproof, and replaceable ($50–$100 each).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--amber-bg);color:var(--amber)">02</div>
+      <div class="ist-c">
+        <h4>Middle Perimeter (50–300 ft) — Physical Barrier</h4>
+        <ul>
+          <li><strong>Hog panel + barbed wire fencing:</strong> 4' welded wire panels (hog panels) as a base layer, topped with 2–3 strands of barbed wire. This combination stops foot traffic, slows vehicles, and is difficult to cross silently at night.</li>
+          <li><strong>Concertina wire:</strong> Add one coil of concertina (razor wire) on top of fence lines in high-priority sectors. Extremely difficult to cross without specialized cutting equipment. Available at farm supply stores, ~$80 per 50-ft roll.</li>
+          <li><strong>Vehicle barriers:</strong> Position large rocks, concrete jersey barriers, or filled sandbag walls at all vehicle access points to your property. A vehicle driving through at speed is a real threat — barriers stop it. Do this now while resources are available.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--amber-bg);color:var(--amber)">03</div>
+      <div class="ist-c">
+        <h4>Inner Perimeter — Structure Hardening</h4>
+        <ul>
+          <li><strong>Door reinforcement:</strong> 80% of door kick-ins fail the door jamb, not the door. Install 3/16" steel angle iron (door jamb armor) along both sides of the door frame using 3" screws into structural studs. Add a security bar (door barricade bar) that braces against the floor — this cannot be kicked in with a battering ram.</li>
+          <li><strong>Window security:</strong> Install security window film (3M Safety Series) on all windows — holds glass in place when broken, adding 30–60 seconds of entry resistance. Bolt horizontal steel rebar across ground-floor windows (4" spacing) on the inside. These can be painted to look decorative.</li>
+          <li><strong>Sandbag positions:</strong> Stack sandbags at upper-floor windows facing primary threat vectors. 18" of sandbag depth stops all common rifle calibers. Allows observation and engagement from a protected position. Standard 25-lb sandbags, filled with sand or gravel.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">🗺</span>Patrol Doctrine — Routes, Timing & Radio Protocol<span class="xh-sub">Two-person minimum. Randomized routes. 15-min check-in.</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="ist">
+      <div class="ist-n" style="background:var(--blue-bg);color:var(--blue)">01</div>
+      <div class="ist-c">
+        <h4>Team Size & Rotation Math</h4>
+        <p>Minimum 4 adults for sustainable patrols. With 4: each person does 8 hours on-duty per 24-hour period (2-person patrol, 2 on/4 off rotation). With 6 adults: each person carries ~6 hours on-duty, which is much more sustainable long-term. <strong>Never send a single person alone</strong> — a solo sentry can be silently incapacitated without raising an alarm. Two-person teams provide mutual support and immediate alarm capability.</p>
+        <p>Designate a primary (leads, decides) and secondary (covers rear, handles radio) per patrol. Brief each team before departure: current threat assessment, any unfamiliar persons or vehicles from the previous patrol log.</p>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--blue-bg);color:var(--blue)">02</div>
+      <div class="ist-c">
+        <h4>Route Randomization — Why Predictability Kills</h4>
+        <p>Pre-plan 3–5 distinct patrol routes, labeled Route Alpha through Echo. Each route covers your critical areas in a different sequence and direction. An observer who has clocked your patrol schedule for 3 days can predict exactly where you'll be — and set an ambush. Unpredictability defeats this entirely.</p>
+        <p><strong>Randomization method:</strong> Roll a 6-sided die before each patrol. Routes 1–3 = specific routes. 4–5 = reverse order of routes 1–2. 6 = walk only the outer perimeter. Variable timing: patrols depart at ±15–30 minute random intervals — never exactly on the hour.</p>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--blue-bg);color:var(--blue)">03</div>
+      <div class="ist-c">
+        <h4>Radio Protocol & Challenge/Response</h4>
+        <ul>
+          <li><strong>Equipment:</strong> Baofeng UV-5R radios (~$25 each). Program all group radios to a single pre-set FRS/GMRS channel with privacy codes. One radio per patrol member + base station. Check-in every 15–20 minutes: "[Position] team, sector 3, clear" — brief and disciplined.</li>
+          <li><strong>Daily challenge/response:</strong> Each dawn, brief all members with a two-word challenge/response pair that changes daily. Checkpoint calls "Falcon" — correct response is "River." Anyone who doesn't respond correctly is challenged as unknown.</li>
+          <li><strong>Duress word:</strong> Establish a normal-seeming word inserted into a routine radio message that secretly signals "I am under coercion — do not respond as normal." Example: "Bravo team, sector 2, all quiet here — it's cold tonight" — the word "cold" (never used in normal comms) signals a duress situation. Activate immediate response protocol.</li>
+          <li><strong>No names on radio:</strong> Use position designators only (Bravo team, Gate 1, Base). Assume all transmissions can be heard by anyone with a Baofeng scanner — they cost $25 and are common.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- OFFENSE VS DEFENSE -->
+<div class="sec-head"><h3>⚔ Offense vs. Defense Doctrine</h3><div class="sec-line"></div></div>
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">⚔</span>When to Defend, When to Act — Strategic Framework<span class="xh-sub">Understanding this distinction is as critical as any hardware</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="banner ban-amber" style="margin-bottom:16px"><h2>⚠ Default is Always Defense</h2><p>A defender has terrain advantage, prepared positions, shorter supply lines, and better knowledge of the ground. Attackers typically suffer a 3:1 casualty disadvantage against prepared defenders in historical small-unit engagements. Every offensive action reveals your capabilities and may invite retaliation. <strong>Only go offensive when defense is not an option and the threat is existential.</strong></p></div>
+    <div class="od-grid">
+      <div class="od-col od-offense">
+        <div class="od-title" style="color:var(--red)">⚔ Offensive Posture</div>
+        <ul class="od-list">
+          <li><strong>When warranted:</strong> Preemptive action when a threat is imminent, credible, confirmed through reconnaissance, and cannot be deterred or avoided. Rescuing a captured group member. Eliminating a persistent aggressor who has demonstrated intent and cannot be stopped otherwise.</li>
+          <li><strong>Defensive ambush:</strong> If you know a raiding party is approaching your position, a controlled ambush at a chokepoint of YOUR choosing gives enormous advantage. Select terrain that channels the threat. Place shooters at flanking angles — never in a single line. Initiate all positions simultaneously.</li>
+          <li><strong>Reconnaissance first:</strong> Never act on incomplete intelligence. Confirm number of people, weapons, position, routine, and intention through direct observation before any action. Acting on rumor or fear has killed more defensive groups than any external threat.</li>
+          <li><strong>Fire and movement:</strong> One element suppresses (continuous accurate fire pinning the threat) while another maneuvers to a position of advantage. Never advance without suppression. Never suppress without an element advancing. This requires rehearsal — it must be automatic under stress.</li>
+          <li><strong>Rules of Engagement (ROE):</strong> Establish explicit ROE in advance during calm conditions. Under what circumstances will you initiate? Who has the authority to authorize? What confirmation is required? Decisions made in a panicked moment are dangerous. Pre-decide.</li>
+          <li><strong>The cost:</strong> Every offensive action reveals your position, capabilities, and presence to the broader threat environment. Allies of those you acted against may retaliate. This is why offense is a last resort, never an early choice.</li>
+        </ul>
+      </div>
+      <div class="od-col od-defense">
+        <div class="od-title" style="color:var(--green)">🛡 Defensive Posture</div>
+        <ul class="od-list">
+          <li><strong>Why defense is preferred:</strong> The defender chooses the ground, prepares the position, has shorter resupply, and knows the terrain better than any attacker. Historical small-unit combat data supports a 3:1 attacker casualty advantage for prepared defenders. Your perimeter, OP systems, and sandbag positions are all investments in this advantage.</li>
+          <li><strong>Defense in depth:</strong> Do not concentrate all defensive capability at a single point. Layer your response: outer perimeter alerts → middle perimeter slows → inner defensive position engages. Each layer buys time, forces the attacker to reveal intent and capabilities, and wears down their will to continue.</li>
+          <li><strong>Cover vs. concealment:</strong> Concealment hides you (bushes, shadows, camouflage). Cover stops bullets (sandbags, concrete, large boulders, engine blocks, dense earth fill). Know the difference. In any defensive position, you need cover — not just concealment. A prepared defender behind sandbags beats an attacker in the open at a ratio of 3:1 or better.</li>
+          <li><strong>Fields of fire:</strong> Pre-identify and clear fields of fire from all defensive positions — the sectors where you can observe and engage approaching threats. Remove brush that gives attackers concealment within 100 yards of your structure. Mark overlapping sectors to eliminate gaps between positions.</li>
+          <li><strong>Standoff = survivability:</strong> The further you detect, identify, and engage a threat, the greater your tactical advantage. A threat engaged at 200 yards has extreme difficulty returning effective fire. Your OP system and perimeter alarm system exist to give you this time and distance advantage.</li>
+          <li><strong>Fallback plan:</strong> ALWAYS designate a fallback position and a rally point outside your primary structure. If overrun, everyone withdraws to the rally point. Pre-cache supplies there (water, ammunition, first aid, maps, radio). Know the fallback route without thinking — stress eliminates cognitive function, so the route must be practiced until it is completely automatic.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COMMUNITY DEFENSE -->
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">🏘</span>Community & Street Defense<span class="xh-sub">A neighborhood of 8–15 armed adults is exponentially more survivable than one family</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="ist">
+      <div class="ist-n" style="background:var(--green-bg);color:var(--green)">01</div>
+      <div class="ist-c">
+        <h4>Street Closure & Checkpoint Design</h4>
+        <p>Identify the 1–2 vehicle access points to your neighborhood or road. Pre-stage heavy barriers (filled dump trucks, concrete jersey barriers, large log sections or boulder-filled trailers) within 500 feet, positioned so they can be moved into the roadway in under 5 minutes.</p>
+        <p><strong>Checkpoint design:</strong> Force any vehicle to slow to walking speed using an S-curve obstacle arrangement (oil drums or sawhorses spaced to force turns). At least 2 armed persons at the checkpoint — 1 visible and engaging visitors, 1 covering from a flanking concealed position. All checkpoint personnel know that day's code words.</p>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--green-bg);color:var(--green)">02</div>
+      <div class="ist-c">
+        <h4>Mutual Aid — Skills Inventory & Cross-Training</h4>
+        <p>A community's survival depends on the diversity of skills it contains, not just its weapons. Create a written inventory of each household's key skills: medical training (any level), mechanical/auto repair, construction, electrical, plumbing, agriculture, food preservation, radio communications, military/law enforcement background, teaching ability.</p>
+        <p><strong>Monthly skill-share sessions:</strong> Each household teaches one skill to the group every month — water purification, fire starting, first aid basics, food preservation techniques, radio communication, shooting fundamentals. These build both skills and the social trust that holds a community together under pressure.</p>
+        <p><strong>Refugee policy:</strong> Pre-decide your criteria for accepting newcomers. Skills? Family connection to existing members? Ability to contribute resources or labor? Vague decisions made under pressure and emotional appeals lead to community conflict. Decide the criteria now, write them down, and brief all members.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end security tab -->
+
+
+<!-- ═══════════════════════════════════════════════════
+     TACTICAL GEAR TAB
+════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-gear" data-title="Section 5 — Tactical Gear">
+
+<div class="banner ban-blue">
+  <h2>⚙ Tactical Gear — Practical Equipment for Grid-Down Operations</h2>
+  <p>This section covers purpose-driven gear selection for a 4–8 person preparedness group. The goal is <strong>functional capability at reasonable cost</strong> — not operator cosplay. Every item listed has a specific operational purpose. Prioritize training over gear: a person with a $200 rifle and 500 rounds of practice outperforms a person with a $2,000 rifle and no training.</p>
+</div>
+
+<div class="sec-head"><h3>🔫 Arms & Ammunition</h3><div class="sec-line"></div></div>
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">🔫</span>Firearms — Selection, Role & Ammunition Stockpile<span class="xh-sub">Train First — A firearm without training is a liability</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="tw"><table class="dt">
+      <thead><tr><th>Role</th><th>Recommended Platform</th><th>Why</th><th>Ammo Stock Target</th></tr></thead>
+      <tbody>
+        <tr><td class="td-g">Primary Rifle</td><td>AR-15 (5.56/.223) or AK-pattern (7.62×39)</td><td>Reliable, widespread parts/ammo availability, effective to 300 yards, manageable recoil for all adults</td><td class="td-a">2,000+ rounds</td></tr>
+        <tr><td class="td-g">Defensive Pistol</td><td>Glock 17/19 (9mm)</td><td>Simple, extremely reliable, most common caliber, 9mm ammo density (you can carry more), factory 17-round mags</td><td class="td-a">1,000+ rounds</td></tr>
+        <tr><td class="td-a">Shotgun (Perimeter/Defense)</td><td>Mossberg 500 or Remington 870 (12ga)</td><td>Devastating at close range, inexpensive, can fire buckshot (defense) or slug (larger game) or birdshot (small game/birds)</td><td class="td-a">500+ rounds mixed</td></tr>
+        <tr><td class="td-g">Hunting / Quiet / Training</td><td>Ruger 10/22 (.22LR)</td><td>Near-silent, cheapest caliber available, ideal for small game, perfect training platform, suppressor-friendly</td><td class="td-a">5,000+ rounds</td></tr>
+        <tr><td class="td-b">Scoped Hunting Rifle</td><td>.308 Win bolt action (Ruger American, Savage Axis)</td><td>Effective to 600+ yards, for hunting large game (deer, elk), longer engagement distance when needed</td><td class="td-a">500+ rounds</td></tr>
+      </tbody>
+    </table></div>
+    <div class="ist" style="border-top:1px solid var(--brd);padding-top:14px;">
+      <div class="ist-n" style="background:var(--red-bg);color:var(--red)">!</div>
+      <div class="ist-c">
+        <h4>Training Requirements — Non-Negotiable</h4>
+        <ul>
+          <li><strong>NRA Basic Pistol</strong> ($50–$80, 1 day) → then <strong>NRA Personal Protection Outside the Home</strong></li>
+          <li><strong>Appleseed Project</strong> ($60–$80, 2 days) — excellent rifle marksmanship fundamentals, covers American heritage skills</li>
+          <li><strong>Carbine/Rifle course:</strong> Gunsite Academy (AZ), Thunder Ranch (OR), or Front Sight (NV — convenient for Reno/Prescott) for more advanced skills</li>
+          <li><strong>Dry fire practice:</strong> 15 minutes of dry-fire (no ammunition) practice per day builds trigger discipline faster than range time. Use a Mantis X system for feedback.</li>
+        </ul>
+        <div class="tip tip-red">⚠ Spare parts to stock per primary AR-15: complete bolt carrier group × 2, extractor + extractor spring × 4, firing pin × 2, buffer spring × 2, trigger group pins × 4. These are the failure points. Cost: ~$150 total.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sec-head"><h3>🎒 Load-Bearing & Carry Systems</h3><div class="sec-line"></div></div>
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">🦺</span>Body Armor, Plate Carriers & Load-Bearing Gear<span class="xh-sub">Protection · Ammo carry · Patrol ready</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="tw"><table class="dt">
+      <thead><tr><th>Item</th><th>Recommended</th><th>Purpose</th><th>Cost Range</th></tr></thead>
+      <tbody>
+        <tr><td class="td-g">Plate Carrier</td><td>Ferro Concepts Slickster, Crye JPC, or Condor MOPC (budget)</td><td>Carrier for ballistic plates. Lighter = more sustainable for patrol. Avoid overly heavy/complex rigs.</td><td>$80–$400</td></tr>
+        <tr><td class="td-g">Body Armor Plates</td><td>AR500 Armor Level III+ steel or CATI AR500 steel</td><td>Stop common rifle rounds (5.56, .308, 7.62×39). Steel plates are heavy but durable and affordable.</td><td>$150–$300 per set</td></tr>
+        <tr><td class="td-b">Alternative Soft Armor</td><td>Level IIIA soft armor panels (stops pistol rounds)</td><td>Lighter option for sustained wear. Does NOT stop rifle rounds. Suitable for lower-risk patrols.</td><td>$200–$500</td></tr>
+        <tr><td class="td-g">Chest Rig / Battle Belt</td><td>Blue Force Gear SCARAB or HSGI Taco pouches on a belt</td><td>Carry 6–8 rifle magazines, pistol mags, TQ, IFAK (Individual First Aid Kit) in accessible positions</td><td>$100–$350</td></tr>
+        <tr><td class="td-a">Day Pack / Patrol Pack</td><td>5.11 Rush24 or Eberlestock Halftrack</td><td>72-hour patrol pack: water, food, extra ammo, shelter layer, first aid, tools. Separate from EDC bag.</td><td>$80–$200</td></tr>
+        <tr><td class="td-g">Holster (Pistol)</td><td>Safariland ALS OWB or Tier 1 Concealment Axis</td><td>Secure retention with fast draw. Kydex only — leather holsters degrade and become unsafe with use.</td><td>$60–$120</td></tr>
+        <tr><td class="td-g">Gloves</td><td>Mechanix Original + Mechanix Tactical (cut-resistant liner)</td><td>Hand protection during patrol, construction, and security operations. One pair each per person.</td><td>$25–$50</td></tr>
+        <tr><td class="td-g">Boots</td><td>Salomon Quest 4D (light) or Danner Tachyon (lightweight tactical)</td><td>Ankle support for rough terrain, waterproof, durable sole. Poor footwear incapacitates patrol members.</td><td>$120–$200</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div>
+
+<div class="sec-head"><h3>📡 Communications & Electronics</h3><div class="sec-line"></div></div>
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">📡</span>Communications Gear — No Grid Infrastructure Required<span class="xh-sub">Radios · Shortwave · Signal · Solar charging</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="tw"><table class="dt">
+      <thead><tr><th>Item</th><th>Model / Spec</th><th>Purpose</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td class="td-g">Tactical Radio (handheld)</td><td>Baofeng UV-5R or UV-82 (dual-band VHF/UHF)</td><td>Patrol/base communication. FRS, GMRS, MURS frequencies. 1–5 mile range in open terrain.</td><td>~$25 each. Get FCC GMRS license ($35, covers household). Stock 8+.</td></tr>
+        <tr><td class="td-g">Base Station Radio</td><td>Baofeng BF-F8HP (high power) + external antenna</td><td>Extended range base station with external Nagoya NA-771 antenna. 10–20 mile range with improved antenna.</td><td>Stock 1 per base. Connect to car battery or solar battery bank.</td></tr>
+        <tr><td class="td-a">Shortwave Radio (Receive)</td><td>Tecsun PL-660 or Grundig Satellit 800</td><td>Monitor FEMA EAS, VOA, BBC, international broadcasts during grid-down. Situational awareness beyond your perimeter.</td><td>Critical for understanding scope of events. Requires AA batteries or USB charge.</td></tr>
+        <tr><td class="td-b">Solar Charger</td><td>Goal Zero Nomad 10W + Yeti 200X or Jackery 240</td><td>Charges all radios, batteries, medical devices (pulse oximeter, SteriPen) from sunlight. Completely off-grid.</td><td>Size up as budget allows. 10W panel + 200Wh battery = sufficient for comms.</td></tr>
+        <tr><td class="td-g">Night Vision Monocular</td><td>AGM Rattler TS19-256 thermal or ATN OTS-XLT 2.0 thermal</td><td>Detects body heat at 200–400 yards in complete darkness. Passive — no IR illuminator, invisible to detection.</td><td>$600–$900. Life-changing for night patrol. Single unit per patrol team minimum.</td></tr>
+        <tr><td class="td-g">Binoculars</td><td>Vortex Diamondback HD 10×42</td><td>Daytime observation from OP position. Identifies threats at 400+ yards before they can identify you.</td><td>~$200. Quality glass matters — cheap binoculars cause eye fatigue on long watches.</td></tr>
+        <tr><td class="td-b">Signal Mirror</td><td>US Spec Glass Signal Mirror (3×5")</td><td>Line-of-sight signaling between OP and base without radio. Visible at 5+ miles in sunlight.</td><td>~$10. Establish signal codes. Practice before needed.</td></tr>
+        <tr><td class="td-a">Geiger Counter</td><td>GQ GMC-300S or RADEX RD1212</td><td>Measure actual radiation levels for decision-making during nuclear/CME event. Data-driven vs. guessing.</td><td>~$80–$100. Stock 2. Requires AA batteries — stock 50+ per counter.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div>
+
+<div class="sec-head"><h3>🌙 Navigation & Light Discipline</h3><div class="sec-line"></div></div>
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">🧭</span>Navigation, Lighting & Optics<span class="xh-sub">Low-signature lighting · Route finding without GPS infrastructure</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="tw"><table class="dt">
+      <thead><tr><th>Item</th><th>Model / Spec</th><th>Purpose</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td class="td-g">Headlamp (Red Mode)</td><td>Black Diamond Spot 400-R (rechargeable) or Petzl Actik</td><td>Red light mode for inside use — preserves night vision, lowest range, least detectable. Green mode for map reading.</td><td>Stock 1 per person + 2 backup. Rechargeable via solar panel.</td></tr>
+        <tr><td class="td-g">Tactical Weapon Light</td><td>Streamlight ProTac HL-X or Surefire G2X (rifle mount)</td><td>White light for target identification. Strict discipline: only activate when engaging — white light reveals your position.</td><td>1 per primary defensive weapon. White light is a tactical compromise — use only when ID is necessary.</td></tr>
+        <tr><td class="td-a">Topographic Maps (Print)</td><td>USGS 7.5-minute series for your AO</td><td>Navigate your area without any electronic infrastructure. Know every trail, road, ridge, and water source within 10 miles.</td><td>Download and print from USGS TopoView (free). Laminate key maps. Mark OP positions, water sources, and routes.</td></tr>
+        <tr><td class="td-g">Compass</td><td>Suunto A-10, Brunton TruArc 5</td><td>Navigation without GPS. Learn how to take a bearing and triangulate your position from terrain features.</td><td>Stock 3 per group. Know how to use it — practice now.</td></tr>
+        <tr><td class="td-b">GPS Device</td><td>Garmin eTrex 32x or inReach Explorer+</td><td>Pre-load all waypoints (OPs, water sources, rally points, supply caches) now. Functions without cell network.</td><td>Keep charged and stored in Faraday bag (blocks EMP/CME damage to electronics). USB rechargeable from solar.</td></tr>
+        <tr><td class="td-g">IR Chemlights / IR Strobes</td><td>Cyalume ChemLight IR (940nm)</td><td>Invisible to naked eye — mark rally points, signal friendly forces, tag vehicle roof for aerial identification. Visible only with night vision.</td><td>Stock 24+. Complement to night vision equipment for team coordination.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tip">💡 Faraday Cage for Electronics: Store spare GPS units, radios, and any sensitive electronics in a sealed metal trash can or an ammo can lined with cardboard. This provides basic protection against EMP (electromagnetic pulse from nuclear detonation) and CME-related geomagnetic induction damage. Store batteries inside as well — many batteries include electronics that can be damaged by EMP.</div>
+  </div>
+</div>
+
+<div class="sec-head"><h3>🧰 Tools & General Gear</h3><div class="sec-line"></div></div>
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">🧰</span>General Preparedness Tools & Equipment<span class="xh-sub">Construction, cutting, utility, hygiene, shelter</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="cgrid">
+      <div class="card"><div class="card-bar" style="background:var(--green)"></div><h4>Cutting & Construction</h4><div class="cmeta">High priority — constant use</div><ul><li>Chainsaw (16–18" bar) + 5 extra chains + bar oil × 5 gal</li><li>Hand saws × 4 (bow saw + Japanese pull saw)</li><li>Axes (felling ax + splitting maul) × 2 each</li><li>Hatchets × 4 (one per patrol member)</li><li>Fixed-blade knives: Mora Companion × 6 (best value), Ka-Bar × 2</li><li>Multi-tools (Leatherman Wave+) × 4</li><li>Sharpening system: diamond stones + leather strop</li></ul></div>
+      <div class="card"><div class="card-bar" style="background:var(--amber)"></div><h4>Digging & Earth Moving</h4><div class="cmeta">Sandbags, latrines, well work, cache burial</div><ul><li>Entrenching tools (E-tools, folding shovel) × 4</li><li>Full-size flat and round shovels × 4</li><li>Mattock / Pulaski × 2 (critical for rocky western soil)</li><li>Wheelbarrow × 2</li><li>Sandbags: 500+ woven polypropylene bags</li><li>Pry bars × 2 (construction and breach)</li></ul></div>
+      <div class="card"><div class="card-bar" style="background:var(--blue)"></div><h4>Rope & Rigging</h4><div class="cmeta">Perimeter, structure, hauling, rescue</div><ul><li>550 paracord (genuine MIL-C-5040H) × 1,000 ft minimum</li><li>3/8" braided nylon rope × 200 ft</li><li>Come-along (ratchet chain hoist) × 1 (2-ton rating)</li><li>Carabiners (locking, aluminum, 25 kN) × 20</li><li>Leather work gloves × 6 pairs</li></ul></div>
+      <div class="card"><div class="card-bar" style="background:var(--purple)"></div><h4>Repair & Improvisation</h4><div class="cmeta">Fix what breaks — nothing new available</div><ul><li>Duct tape × 20 rolls</li><li>Gorilla glue, JB Weld epoxy × 6 each</li><li>Wire (12 gauge and 18 gauge) × 100 ft each</li><li>Nails, screws, bolts — large assortment</li><li>Tarpaulins (10×12 and 16×20 heavy poly) × 6</li><li>Sewing kit: heavy thread, needles, thimbles, canvas patches</li></ul></div>
+      <div class="card"><div class="card-bar" style="background:var(--teal)"></div><h4>Fire Starting & Fuel</h4><div class="cmeta">Without fire: no heat, no cooked food, no purified water</div><ul><li>Lighters (Bic) × 100 (kept dry in ziplock bags)</li><li>Waterproof matches × 500 in sealed containers</li><li>Ferro rod × 6 (makes 10,000+ strikes, lasts indefinitely)</li><li>Fire paste / tinder cubes × 200</li><li>Propane: 20-lb tanks × 10 + adapters for camp stoves</li><li>Kerosene × 10 gal (for lamps + backup stove)</li></ul></div>
+      <div class="card"><div class="card-bar" style="background:var(--green)"></div><h4>Hygiene & Sanitation</h4><div class="cmeta">Infection prevention — mission critical</div><ul><li>Bar soap × 100 bars (Ivory, unscented)</li><li>Toothbrushes × 100 + baking soda × 20 lbs + xylitol × 10 lbs + neem powder × 2 lbs</li><li>Waxed dental floss × 2,000 ft</li><li>Hand sanitizer 70%+ alcohol × 10 gal</li><li>Isopropyl alcohol 91% × 5 gal</li><li>Toilet paper × 2,000 rolls (vacuum-sealed for storage)</li><li>Quick dry towels × 10 per person</li><li>N95 respirators × 50 per person + P100 half-face × 4</li></ul></div>
+    </div>
+    <div class="tip tip-blue">📋 FARADAY PRIORITY LIST: Store these electronics in a metal container / Faraday cage: spare Baofeng radios (sealed in factory packaging), GPS devices, shortwave receiver, solar charge controllers, spare inverter, medical electronics (pulse oximeter, glucose meter). EMP can render all of these useless instantly without protection.</div>
+  </div>
+</div>
+
+<div class="sec-head"><h3>🐕 Guard Dogs</h3><div class="sec-line"></div></div>
+<div class="xg">
+  <button class="xh" onclick="tog(this)"><div class="xh-l"><span class="xh-icon">🐕</span>Guard Dogs — The Best No-Electricity Security System<span class="xh-sub">Earlier warning than any electronic system. The best deterrent available.</span></div><span class="xh-chev">▾</span></button>
+  <div class="xb">
+    <div class="ist">
+      <div class="ist-n" style="background:var(--amber-bg);color:var(--amber)">01</div>
+      <div class="ist-c">
+        <h4>Breed Selection & Minimum Requirements</h4>
+        <p>Keep a minimum of 2 dogs — they are social animals and a lone dog is less effective and less content. Recommended working breeds for western foothills terrain:</p>
+        <ul>
+          <li><strong>German Shepherd:</strong> Classic multipurpose guard/patrol dog. Excellent alertness, trainability, and deterrence. Withstands Idaho and high desert temperatures.</li>
+          <li><strong>Belgian Malinois:</strong> More energetic and driven than GSD. Preferred by military and law enforcement. Requires more exercise — best for active households.</li>
+          <li><strong>Anatolian Shepherd:</strong> Livestock guardian breed. Excellent for larger property perimeters, especially if you have goats/sheep. Independent and self-directed — works at night while you sleep.</li>
+          <li><strong>Doberman Pinscher:</strong> Excellent alert dog and deterrent. Short coat is an advantage in Prescott AZ heat.</li>
+        </ul>
+        <p><strong>Training priorities:</strong> Basic obedience (sit, stay, come, heel) to a reliable standard is non-negotiable for safety. Alert barking on command. Quiet on command. Guard/watch training from a qualified protection trainer if possible.</p>
+      </div>
+    </div>
+    <div class="ist">
+      <div class="ist-n" style="background:var(--amber-bg);color:var(--amber)">02</div>
+      <div class="ist-c">
+        <h4>Logistics & Medical Supplies</h4>
+        <p><strong>Food storage:</strong> Stock 1-year supply of dry kibble per dog (approximately 500 lbs per large dog). Supplement with meat scraps, rendered fat, and table scraps. Dogs can also eat grain-based foods — rice, oats, cooked beans are acceptable supplements.</p>
+        <p><strong>Veterinary supplies to stock:</strong></p>
+        <ul>
+          <li>Ivermectin (livestock formulation, 1.87% paste or injectable) for heartworm prevention and deworming — doses per weight chart available online</li>
+          <li>Amoxicillin tablets — same fish antibiotics work for dogs (consult dosing by weight)</li>
+          <li>Wound care: Vetericyn wound spray, Neosporin, gauze, self-adhesive bandage wrap (Vetrap)</li>
+          <li>E-collar (cone of shame) to prevent wound licking</li>
+          <li>Canine first aid reference: "The Dog Owner's Home Veterinary Handbook" (Giffin and Carlson) — print copy</li>
+        </ul>
+        <div class="tip">💡 A dog that barks at an approaching stranger at 2am gives you 60–120 seconds of warning — the difference between being surprised in bed and having time to respond. No electronic sensor system equals this reliability.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end gear tab -->
+
+<!-- FOOTER -->
+<div style="margin-top:40px;padding:20px;border-top:1px solid var(--brd);text-align:center;font-size:.72em;color:var(--t3);line-height:1.8;">
+  Grid Down — Survival Operations Field Guide · Davidson Disaster Cycle + ECDO Framework · Boise ID · Prescott AZ · Reno NV<br>
+  Reference texts: <em>Where There Is No Doctor</em> (Werner) · <em>Ditch Medicine</em> (Coffee) · <em>Wilderness Medicine</em> (Auerbach) · <em>Emergency Childbirth</em> (White) · <em>Where There Is No Dentist</em> (Dickson)<br>
+  This document is for educational preparedness planning only.
+</div>
+
+</div><!-- end wrap -->
+
+<script>
+// THEME
+function setTheme(t, btn) {
+  document.documentElement.setAttribute('data-theme', t);
+  document.querySelectorAll('.tb-btn').forEach(b => {
+    if (b.id === 'thDark' || b.id === 'thLight') b.classList.remove('on');
+  });
+  btn.classList.add('on');
+  try { localStorage.setItem('gdTheme', t); } catch(e){}
+}
+
+// FONT SIZE
+function setFont(f, btn) {
+  document.documentElement.setAttribute('data-font', f);
+  btn.parentElement.querySelectorAll('.tb-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  try { localStorage.setItem('gdFont', f); } catch(e){}
+}
+
+// TABS
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ACCORDION
+function tog(btn) {
+  var body = btn.nextElementSibling;
+  var isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  btn.classList.toggle('open', !isOpen);
+}
+
+// LOCATION TABS
+function showLoc(id, btn) {
+  var parent = btn.closest('.tab-panel') || document.body;
+  parent.querySelectorAll('.loc-panel').forEach(p => p.classList.remove('on'));
+  btn.parentElement.querySelectorAll('.loc-btn').forEach(b => b.classList.remove('on'));
+  document.getElementById('loc-' + id).classList.add('on');
+  btn.classList.add('on');
+}
+
+// PDF EXPORT — opens all content, all tabs, then prints
+function printPDF() {
+  // Force light theme for clean print
+  var prevTheme = document.documentElement.getAttribute('data-theme');
+  document.documentElement.setAttribute('data-theme', 'light');
+
+  // Show all tab panels
+  document.querySelectorAll('.tab-panel').forEach(function(p) {
+    p.classList.add('active');
+  });
+
+  // Open all accordions
+  document.querySelectorAll('.xb').forEach(function(b) { b.classList.add('open'); });
+  document.querySelectorAll('.xh').forEach(function(h) { h.classList.add('open'); });
+
+  // Show all location panels
+  document.querySelectorAll('.loc-panel').forEach(function(p) { p.classList.add('on'); });
+
+  // Small delay to let DOM settle before print dialog
+  setTimeout(function() {
+    window.print();
+
+    // Restore state after print dialog closes
+    setTimeout(function() {
+      document.documentElement.setAttribute('data-theme', prevTheme);
+
+      // Restore only active tab panel
+      document.querySelectorAll('.tab-panel').forEach(function(p) {
+        p.classList.remove('active');
+      });
+      var activeTab = document.querySelector('.tab-btn.active');
+      if (activeTab) {
+        var tabId = 'tab-' + activeTab.getAttribute('onclick').match(/'(\w+)'/)[1];
+        var panel = document.getElementById(tabId);
+        if (panel) panel.classList.add('active');
+      } else {
+        var first = document.getElementById('tab-water');
+        if (first) first.classList.add('active');
+      }
+
+      // Close all accordions
+      document.querySelectorAll('.xb').forEach(function(b) { b.classList.remove('open'); });
+      document.querySelectorAll('.xh').forEach(function(h) { h.classList.remove('open'); });
+
+      // Restore location panels — show only first per section
+      document.querySelectorAll('.loc-panel').forEach(function(p) { p.classList.remove('on'); });
+      var firstLoc = document.getElementById('loc-boise');
+      if (firstLoc) firstLoc.classList.add('on');
+    }, 1500);
+  }, 200);
+}
+
+// RESTORE PREFERENCES
+try {
+  var t = localStorage.getItem('gdTheme');
+  if (t) setTheme(t, document.getElementById(t === 'light' ? 'thLight' : 'thDark'));
+  var f = localStorage.getItem('gdFont');
+  if (f) {
+    document.documentElement.setAttribute('data-font', f);
+    document.querySelectorAll('.tb-group').forEach(function(g) {
+      if (g.querySelector('.tb-btn') && ['s','m','l','xl'].indexOf(g.querySelector('.tb-btn').textContent.trim().toLowerCase()) > -1) {
+        g.querySelectorAll('.tb-btn').forEach(function(b) {
+          b.classList.toggle('on', b.textContent.trim().toUpperCase() === f.toUpperCase());
+        });
+      }
+    });
+  }
+} catch(e){}
+</script>
+</body>
+</html>
